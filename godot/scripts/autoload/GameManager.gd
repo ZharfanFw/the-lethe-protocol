@@ -67,12 +67,12 @@ const KNOWN_ITEMS: Dictionary = {
 	"EVID-COMB-102": {
 		"name": "Dekripsi Identitas Sparrow",
 		"category": "Deduksi / Identitas",
-		"desc": "Testimoni Miller dan coretan fosfor T-CORE mengonfirmasi buronan Sparrow adalah Colin Ward."
+		"desc": "Testimoni Miller dan coretan fosfor T-CORE mengonfirmasi buronan Sparrow adalah Colin Ward. Uji temuan T-CORE ini dengan log pembobolan Deep Vault."
 	},
 	"EVID-COMB-201": {
 		"name": "Protokol Jayabaya Rancangan Arthur",
 		"category": "Deduksi / Kognitif",
-		"desc": "Coretan T-CORE dan Log Vance-Cipher Rev3 membuktikan Protokol Jayabaya adalah pintu belakang buatan Arthur sendiri."
+		"desc": "Deduksi T-CORE Sparrow dan Log Vance-Cipher Rev3 membuktikan Protokol Jayabaya adalah pintu belakang buatan Arthur sendiri."
 	},
 	"EVID-COMB-202": {
 		"name": "Brankas Rahasia Sektor 0",
@@ -82,12 +82,12 @@ const KNOWN_ITEMS: Dictionary = {
 	"EVID-COMB-301": {
 		"name": "Kunci Enkripsi Ukiran Edward",
 		"category": "Deduksi / Artefak",
-		"desc": "Pola aksara Nusantara pada ukiran kayu Edward Vance adalah kunci dekripsi logika Protokol Jayabaya."
+		"desc": "Pola aksara Nusantara pada ukiran kayu Edward Vance dan rekaman Arthur adalah kunci dekripsi logika Protokol Jayabaya—satukan dengan modul fisik Garrick Shaw."
 	},
 	"EVID-COMB-302": {
 		"name": "Blueprint Master Override Key",
 		"category": "Deduksi / Perakitan",
-		"desc": "Ukiran kayu Edward, kaset mikro, dan tabung titanium Shaw harus disatukan di konsol kuantum kantor Graves."
+		"desc": "Kunci enkripsi ukiran Edward yang sudah didekripsi dan tabung titanium Shaw harus disatukan di konsol kuantum kantor Graves."
 	},
 	"EVID-COMB-401": {
 		"name": "Motif Tirani The Registry",

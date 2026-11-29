@@ -165,8 +165,23 @@ func _ready() -> void:
 	assert(not GameManager.has_evidence("EVID-105"), "EVID-105 must be removed after successful combine!")
 	assert(GameManager.has_evidence("EVID-COMB-101"), "EVID-COMB-101 must be added after combine!")
 
-	# 8. Verify DetectiveNotebook updated and old items are gone
+	# 8. Verify DetectiveNotebook updated, profile portraits crop to upper body, and recipes have zero ingredient collisions
+	var seen_ingredients: Dictionary = {}
+	for r in combiner.recipes:
+		var ra: String = str(r.get("a", ""))
+		var rb: String = str(r.get("b", ""))
+		assert(not seen_ingredients.has(ra), "Recipe ingredient collision detected for: " + ra)
+		assert(not seen_ingredients.has(rb), "Recipe ingredient collision detected for: " + rb)
+		seen_ingredients[ra] = true
+		seen_ingredients[rb] = true
+
 	notebook.open_notebook()
+	notebook._switch_tab(2) # PROFIL tab (miller already unlocked)
+	assert(not notebook.items.is_empty(), "Miller profile must be unlocked for portrait check!")
+	assert(notebook.preview_icon.texture is AtlasTexture, "Profile portrait must use cropped AtlasTexture!")
+	var p_atlas := notebook.preview_icon.texture as AtlasTexture
+	assert(p_atlas.region.size.y < p_atlas.atlas.get_height(), "Profile portrait must zoom in on upper body/head!")
+	assert(notebook.preview_icon.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Profile portrait must keep crisp pixel art filtering!")
 	notebook._switch_tab(0)
 	var updated_notebook_names: Array[String] = []
 	for it in notebook.items:

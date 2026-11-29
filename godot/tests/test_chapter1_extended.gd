@@ -45,6 +45,9 @@ func _ready() -> void:
 	ev_right.pressed = true
 	nb_early._unhandled_input(ev_right)
 	assert(nb_early.tab == 1, "ui_right MUST switch tabs even when Bukti tab is empty!")
+	assert(not nb_early.preview_frame.visible, "Catatan tab must hide image preview frame!")
+	assert(nb_early.detail_box.size.x >= 370.0, "Catatan detail box must expand full width without preview frame!")
+	assert(not nb_early.rows[0].get_node("Icon").visible, "Catatan list rows must hide icon!")
 	assert(nb_early.items.size() == 1 and nb_early.items[0]["id"] == "mimpi_masa_kecil", "Notes tab must show only waking note!")
 	assert(not nb_early.items[0]["desc"].contains("Lucian Graves"), "Initial waking note must NOT spoil Lucian Graves!")
 	nb_early._unhandled_input(ev_right)

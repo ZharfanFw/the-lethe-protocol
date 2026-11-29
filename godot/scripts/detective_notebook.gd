@@ -34,6 +34,14 @@ var tex := {
 }
 var default_icon := preload("res://icon.svg")
 var custom_map_image: Texture2D = preload("res://assets/WorldMap.png")
+const PROFILE_SPRITE_FRAMES := {
+	"lucian": "res://characters/npcs/lucian/lucian_sprite_frames.tres",
+	"prescott": "res://characters/npcs/prescott/prescott_sprite_frames.tres",
+	"colin": "res://characters/npcs/colin/colin_sprite_frames.tres",
+	"garrick": "res://characters/npcs/garrick/garrick_sprite_frames.tres",
+	"miller": "res://characters/npcs/miller/miller_sprite_frames.tres",
+}
+var _portrait_cache: Dictionary = {}
 
 const C_CARD := Color(0.08, 0.36, 0.54, 0.78)
 const C_CYAN := Color("#00f0ff")
@@ -614,13 +622,16 @@ func _select(i: int) -> void:
 			if note_lbl: note_lbl.text = "[color=#00f0ff][b][PETUNJUK][/b][/color]\nTemui atau ajak bicara karakter untuk menyimpan data profil mereka."
 		if extra_lbl: extra_lbl.text = ""
 		return
-	for n in [preview_frame, detail_box, note_box, extra_box]:
+	var hide_preview: bool = is_map or (tab == 1)
+	if preview_frame:
+		preview_frame.visible = not hide_preview
+	for n in [detail_box, note_box, extra_box]:
 		if n: n.visible = not is_map
 	if is_map and target_pin:
 		target_pin.visible = true
 	if not is_map and detail_box:
-		detail_box.position = Vector2(136, 24)
-		detail_box.size = Vector2(260, 130)
+		detail_box.position = Vector2(22, 24) if hide_preview else Vector2(136, 24)
+		detail_box.size = Vector2(374, 130) if hide_preview else Vector2(260, 130)
 	if selector:
 		selector.visible = true
 	idx = clamp(i, 0, items.size() - 1)
@@ -630,10 +641,27 @@ func _select(i: int) -> void:
 	for r_i in range(6):
 		var d_i := scroll_off + r_i; var r := rows[r_i]
 		r.visible = d_i < items.size()
-		r.get_node("Icon").visible = d_i < items.size()
-		r.get_node("Icon").texture = default_icon
-		r.get_node("Name").text = items[d_i]["name"] if d_i < items.size() else ""
-		r.get_node("Qty").text = items[d_i]["qty"] if d_i < items.size() else ""
+		var row_icon := r.get_node("Icon") as TextureRect
+		var show_row_icon: bool = (d_i < items.size()) and (tab != 1)
+		row_icon.visible = show_row_icon
+		row_icon.texture = _get_item_icon(items[d_i]) if show_row_icon else null
+		row_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		row_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var name_lbl := r.get_node("Name") as Label
+		var qty_lbl := r.get_node("Qty") as Label
+		var qty_txt: String = items[d_i]["qty"] if d_i < items.size() else ""
+		name_lbl.text = items[d_i]["name"] if d_i < items.size() else ""
+		qty_lbl.text = qty_txt
+		if tab == 1:
+			name_lbl.position = Vector2(14, 11 if qty_txt.is_empty() else 2)
+			name_lbl.size = Vector2(326, 24)
+			qty_lbl.position = Vector2(14, 23)
+			qty_lbl.size = Vector2(326, 18)
+		else:
+			name_lbl.position = Vector2(54, 2)
+			name_lbl.size = Vector2(280, 24)
+			qty_lbl.position = Vector2(54, 23)
+			qty_lbl.size = Vector2(280, 18)
 	
 	if selector and selector.get_parent() != rows[idx - scroll_off]:
 		selector.reparent(rows[idx - scroll_off]); selector.position = Vector2(-3, -3)
@@ -652,7 +680,10 @@ func _select(i: int) -> void:
 			target_lbl.position = Vector2((14.0 - target_lbl.size.x) * 0.5, -14.0)
 		if map_info_lbl: map_info_lbl.text = it["info"]
 	else:
-		if preview_icon: preview_icon.texture = default_icon
+		if preview_icon:
+			preview_icon.texture = _get_item_icon(it)
+			preview_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			preview_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		if item_name: item_name.text = it["name"]
 		if item_desc: item_desc.text = it["desc"]
 		if note_lbl: note_lbl.text = it["note"]
@@ -678,3 +709,51 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled(); _select(idx + (1 if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1))
 	elif e.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled(); item_used.emit(items[idx])
+
+func _get_item_icon(it: Dictionary) -> Texture2D:
+	if tab == 2:
+		var pid: String = str(it.get("id", "")).to_lower()
+		var portrait: Texture2D = _get_profile_portrait(pid)
+		if portrait != null:
+			return portrait
+	var custom_tex: Variant = it.get("icon", null)
+	if custom_tex is Texture2D:
+		return custom_tex
+	return default_icon
+
+func _get_profile_portrait(profile_id: String) -> Texture2D:
+	if _portrait_cache.has(profile_id):
+		return _portrait_cache[profile_id]
+	if not PROFILE_SPRITE_FRAMES.has(profile_id):
+		return null
+	var sf_path: String = str(PROFILE_SPRITE_FRAMES[profile_id])
+	if not ResourceLoader.exists(sf_path):
+		return null
+	var sf: SpriteFrames = load(sf_path) as SpriteFrames
+	if sf == null:
+		return null
+	var base_tex: Texture2D = null
+	for anim_name in ["idle_down", "walk_down", "idle", "default"]:
+		if sf.has_animation(anim_name) and sf.get_frame_count(anim_name) > 0:
+			base_tex = sf.get_frame_texture(anim_name, 0)
+			break
+	if base_tex == null:
+		return null
+	var img: Image = base_tex.get_image()
+	if img == null or img.is_empty():
+		_portrait_cache[profile_id] = base_tex
+		return base_tex
+	var used: Rect2i = img.get_used_rect()
+	if used.size.x <= 0 or used.size.y <= 0:
+		_portrait_cache[profile_id] = base_tex
+		return base_tex
+	# Zoom in to head + upper torso only (~56% height, ~78% width centered)
+	var crop_h: int = clampi(int(round(float(used.size.y) * 0.56)), 1, used.size.y)
+	var crop_w: int = clampi(int(round(float(used.size.x) * 0.78)), 1, used.size.x)
+	var crop_x: int = clampi(used.position.x + int(round(float(used.size.x - crop_w) * 0.5)), 0, maxi(0, base_tex.get_width() - crop_w))
+	var crop_y: int = clampi(used.position.y, 0, maxi(0, base_tex.get_height() - crop_h))
+	var atlas := AtlasTexture.new()
+	atlas.atlas = base_tex
+	atlas.region = Rect2(crop_x, crop_y, crop_w, crop_h)
+	_portrait_cache[profile_id] = atlas
+	return atlas

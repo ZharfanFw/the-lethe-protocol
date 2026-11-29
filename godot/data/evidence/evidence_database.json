@@ -32,19 +32,19 @@
 			"name": "Coretan Hex Ventilasi",
 			"category": "Digital / Teks",
 			"description": "Tulisan fosfor UV di ventilasi: 0x4F5552 // T-CORE // SPARROW. T-CORE adalah kode arsitektur komputasi elit The Registry.",
-			"clue_link": "Tanda 'SPARROW' di ventilasi memakai arsitektur T-CORE. Cocok dipadankan dengan kesaksian soal tanda ventilasi, atau log peretasan berpola T-CORE."
+			"clue_link": "Tanda 'SPARROW' di ventilasi memakai arsitektur T-CORE. Padankan dengan kesaksian buruh gudang yang menyebut tanda ventilasi."
 		},
 		"EVID-105": {
 			"name": "Peta Rute Dok & Catatan Thur",
 			"category": "Fisik / Dokumen",
-			"description": "Peta saluran air menuju Dok Whitehall Bawah dengan catatan: 'Thur, temui aku di batas air sebelum Graves menutup jaringnya. - Colin'",
+			"description": "Peta saluran air menuju Dok Whitehall Bawah bertuliskan: 'Thur, temui aku di batas air sebelum Graves menutup jaringnya. - Colin'",
 			"clue_link": "Menunjukkan jalur pelarian Colin ke batas air dok. Padankan dengan jejak fisik yang tertinggal di lokasi gudang."
 		},
 		"EVID-201": {
 			"name": "Log Vance-Cipher Rev3",
 			"category": "Digital / Kode",
 			"description": "Blok kode enkripsi pembobol Deep Vault dengan algoritma celah 40ms dan struktur gerbang logika T-CORE berbasis fonetik Nusantara.",
-			"clue_link": "Memakai pola arsitektur T-CORE milik perancang lama. Hubungkan dengan coretan fosfor T-CORE dari ventilasi Sub-Sektor 4."
+			"clue_link": "Memakai pola arsitektur T-CORE milik perancang lama. Hubungkan dengan hasil dekripsi identitas Sparrow berpola T-CORE dari Sub-Sektor 4."
 		},
 		"EVID-202": {
 			"name": "Token Otoritas Penyerbuan",
@@ -78,13 +78,13 @@
 			"name": "Kaset Mikro Rekaman Arthur (Dead Drop #1)",
 			"category": "Audio / Analog",
 			"description": "Rekaman suara Arthur masa lalu: kunci logika Protokol Jayabaya ada pada ukiran ayahmu, sedangkan modul fisik peluncurnya dipegang Komandan Garrick Shaw.",
-			"clue_link": "Menghubungkan kunci logika (ukiran Edward) dengan modul fisik peluncur (tabung milik Garrick Shaw di Undercity)."
+			"clue_link": "Menyebut kunci logika ada pada ukiran kayu Edward Vance. Gabungkan terlebih dahulu dengan ukiran kayu ayah Arthur."
 		},
 		"EVID-303": {
 			"name": "Tabung Titanium (Dead Drop #2)",
 			"category": "Fisik / Modul",
 			"description": "Modul fisik otentikasi kuantum dari Garrick Shaw yang dibutuhkan untuk mengaktifkan Master Key di meja kerja Graves.",
-			"clue_link": "Komponen fisik Dead Drop #2. Satukan dengan kaset rekaman petunjuk perakitan dari Dead Drop #1."
+			"clue_link": "Komponen fisik Dead Drop #2. Satukan dengan kunci enkripsi ukiran Edward yang sudah didekripsi dari Dead Drop #1."
 		},
 		"EVID-304": {
 			"name": "Rokok Kretek Garrick Shaw",
@@ -127,7 +127,7 @@
 		},
 		"DEDUKSI-201": {
 			"name": "Protokol Jayabaya Rancangan Arthur",
-			"requires": ["EVID-104", "EVID-201"],
+			"requires": ["EVID-COMB-102", "EVID-201"],
 			"memory_bonus": 20
 		},
 		"DEDUKSI-202": {
@@ -143,7 +143,7 @@
 		},
 		"DEDUKSI-302": {
 			"name": "Blueprint Perakitan Master Key",
-			"requires": ["EVID-302", "EVID-303"],
+			"requires": ["EVID-COMB-301", "EVID-303"],
 			"memory_bonus": 20
 		},
 		"DEDUKSI-401": {
