@@ -418,6 +418,21 @@ func advance_to_chapter(chapter_number: int, autosave: bool = true, skip_cutscen
 	var target_cutscene: String = cutscene_override if not cutscene_override.is_empty() else default_cutscene
 	play_cutscene(target_cutscene, target_path)
 
+func determine_automatic_ending() -> int:
+	if suspicion_meter >= 75:
+		return 4
+	if memory_meter < 50:
+		return 5
+	if memory_meter >= 70 and suspicion_meter < 40:
+		return 2
+	if memory_meter >= 70:
+		return 1
+	return 3
+
+func resolve_automatic_ending() -> void:
+	var ending_id: int = determine_automatic_ending()
+	resolve_ending(ending_id)
+
 func resolve_ending(ending_id: int) -> void:
 	if not ENDING_TITLES.has(ending_id):
 		push_error("Unknown ending id: %d" % ending_id)
