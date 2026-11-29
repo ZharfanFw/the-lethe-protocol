@@ -1,20 +1,64 @@
 {
 	"chapter": 5,
 	"title": "Fajar 07:00",
-	"npcs": {},
+	"npcs": {
+		"prescott": {
+			"speaker": "Detective Miles Prescott",
+			"role": "REKAN INVESTIGASI",
+			"lines": [
+				"Fajar yang damai di Concord, bukan, Vance? Operasi Undercity semalam sukses total. Kota ini kembali selaras sempurna."
+			]
+		}
+	},
 	"interactables": {
+		"ENDINGS": {
+			"speaker": "Arthur Vance",
+			"lines": [
+				"Pukul 07:00 pagi. Cahaya fajar menembus kaca Menara Whitehall.",
+				"Terminal Transmisi Satelit Nasional sudah aktif di meja utama.",
+				"Master Override Key siap digunakan. Satu perintah, dan seluruh Kota Concord akan mengingat... atau melupakan selamanya."
+			]
+		},
 		"CH5_BRIEFING": {
 			"speaker": "Detective Miles Prescott",
 			"lines": [
 				"Fajar yang damai di Concord, bukan, Vance? Operasi Undercity semalam sukses total. Kota ini kembali selaras sempurna.",
-				{"name": "Arthur Vance", "text": "Ya, Prescott... Sebentar lagi, kota ini akan menyaksikan masa depan yang sesungguhnya."}
-			]
-		},
-		"ENDINGS": {
-			"speaker": "Arthur Vance",
-			"lines": [
-				"Meja kerja Whitehall. Terminal transmisi satelit nasional bersiap.",
-				"Satu perintah, dan seluruh Kota Concord akan mengingat... atau melupakan selamanya."
+				{
+					"name": "Arthur Vance",
+					"text": "Prescott berdiri tepat di hadapanku, masih memercayai narasi resmi The Registry. Bagaimana tanggapanku?",
+					"choices": [
+						{
+							"text": "Berpura-pura patuh agar Prescott tidak curiga",
+							"memory": 5,
+							"suspicion": -5,
+							"flag": "ch5_briefing_done",
+							"next": [
+								{
+									"name": "Arthur Vance",
+									"text": "Ya, Prescott... Sebentar lagi, kota ini akan menyaksikan masa depan yang sesungguhnya."
+								},
+								"Prescott mengangguk puas dan kembali ke pos pengawasan pintu. Jalur menuju Terminal Satelit kini aman."
+							]
+						},
+						{
+							"text": "Singgung kebenaran di balik suplemen The Tonic",
+							"memory": 5,
+							"suspicion": 10,
+							"flag": "ch5_briefing_done",
+							"next": [
+								{
+									"name": "Arthur Vance",
+									"text": "Keselarasan yang dibangun di atas ingatan yang dicuri tidak akan bertahan lama, Prescott."
+								},
+								{
+									"name": "Detective Miles Prescott",
+									"text": "Jaga ucapanmu, Vance. Jangan sampai kelelahan semalam membuatmu bicara seperti para pemberontak Undercity."
+								},
+								"Tatapan Prescott menajam, namun ia berbalik meninggalkan meja. Aku harus segera mengakses Terminal Satelit sebelum ia melapor ke Dewan."
+							]
+						}
+					]
+				}
 			]
 		}
 	}
