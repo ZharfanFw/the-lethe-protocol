@@ -6,7 +6,6 @@ signal inventory_updated()
 signal deduction_unlocked(deduction_id: String)
 signal profile_unlocked(character_id: String)
 signal note_unlocked(note_id: String)
-signal map_unlocked(map_id: String)
 signal chapter_transition_started(target_chapter: int)
 signal ending_reached(ending_id: int)
 
@@ -48,7 +47,6 @@ var collected_evidence: Array[String] = []
 var unlocked_deductions: Array[String] = []
 var unlocked_profiles: Array[String] = []
 var unlocked_notes: Array[String] = []
-var unlocked_maps: Array[String] = []
 var story_flags: Dictionary = {}
 var evidence_db: Dictionary = {}
 var deductions_db: Dictionary = {}
@@ -76,8 +74,8 @@ const KNOWN_ITEMS: Dictionary = {
 	},
 	"EVID-COMB-202": {
 		"name": "Brankas Rahasia Sektor 0",
-		"category": "Deduksi / Koordinat & Sandi",
-		"desc": "Wasiat sandi Colin dan goresan darah kaca van membuka koordinat Laci 884-B di Arsip Sektor 0 dengan kombinasi 5 digit: 1-2-0-9-4."
+		"category": "Deduksi / Koordinat",
+		"desc": "Wasiat Colin dan goresan darah SEKTOR 0 // LACI 884-B mengarah pada penyimpanan peninggalan Edward Vance."
 	},
 	"EVID-COMB-301": {
 		"name": "Kunci Enkripsi Ukiran Edward",
@@ -111,7 +109,6 @@ const LEGACY_ITEM_MIGRATION: Dictionary = {
 var saved_player_position: Vector2 = Vector2.ZERO
 var has_saved_position: bool = false
 var saved_map_id: String = ""
-var _skip_scene_position_capture: bool = false
 
 func _ready() -> void:
 	_load_evidence_db()
@@ -187,7 +184,6 @@ func reset_to_new_game(slot_id: int) -> void:
 	unlocked_deductions.clear()
 	unlocked_profiles.clear()
 	unlocked_notes.clear()
-	unlocked_maps.clear()
 	story_flags = _default_story_flags()
 	inventory_updated.emit()
 
@@ -198,25 +194,7 @@ func _default_story_flags() -> Dictionary:
 		"puzzle_ja_completed": false,
 		"warehouse_evidence_hidden": false,
 		"colin_sparrow_met": false,
-		"graves_token_issued": false,
-		"graves_respon_dingin": false,
-		"graves_respon_membela": false,
-		"ch2_office_intro_done": false,
-		"ch2_van_intro_done": false,
-		"evid_204_collected": false,
-		"evid_205_collected": false,
-		"ch3_alibi_cleared": false,
-		"ch3_alibi_calm": false,
-		"ch3_alibi_aggressive": false,
-		"ch3_alibi_nervous": false,
-		"ch3_sector0_intro_done": false,
-		"ch3_undercity_intro_done": false,
-		"sektor0_drawer_unlocked": false,
-		"evid_304_collected": false,
 		"garrick_shaw_saved": false,
-		"garrick_shaw_spared": false,
-		"garrick_shaw_killed": false,
-		"garrick_shaw_resolved": false,
 		"master_key_assembled": false,
 		"evid_103_collected": false,
 		"evid_104_collected": false,
@@ -265,12 +243,6 @@ func unlock_note(note_id: String) -> bool:
 func has_note(note_id: String) -> bool:
 	return unlocked_notes.has(note_id.to_lower().strip_edges())
 
-func unlock_map(map_id: String) -> bool:
-	return _unlock_unique_entry(unlocked_maps, map_id, map_unlocked)
-
-func has_map(map_id: String) -> bool:
-	return unlocked_maps.has(map_id.to_lower().strip_edges())
-
 func unlock_profile_by_name(raw_name: String) -> bool:
 	var lower := raw_name.to_lower()
 	if lower.contains("graves") or lower.contains("lucian"):
@@ -313,30 +285,25 @@ func get_evidence_display_dict(ev_id: String) -> Dictionary:
 	
 	if evidence_db.has(ev_id):
 		var info: Dictionary = evidence_db[ev_id]
-		var clue_link: String = str(info.get("clue_link", ""))
-		var extra_text: String = "[color=#00ff88][b][PETUNJUK KETERKAITAN][/b][/color]\n" + clue_link if not clue_link.is_empty() else "[color=#00ff88][b][STATUS BUKTI][/b][/color]\nTersimpan di inventaris forensik."
 		return {
 			"id": ev_id,
 			"name": str(info.get("name", ev_id)),
 			"qty": "x1",
 			"icon": custom_icon,
 			"desc": str(info.get("description", "")),
-			"clue_link": clue_link,
 			"note": "[color=#00f0ff][b][KATEGORI][/b][/color]\n" + str(info.get("category", "Bukti")),
-			"extra": extra_text
+			"extra": "[color=#00ff88][b][STATUS BUKTI][/b][/color]\nTersimpan di inventaris forensik. Dapat diuji keterkaitannya di Item Combiner."
 		}
 	elif KNOWN_ITEMS.has(ev_id):
 		var k: Dictionary = KNOWN_ITEMS[ev_id]
-		var k_desc: String = str(k.get("desc", ""))
 		return {
 			"id": ev_id,
 			"name": str(k.get("name", ev_id)),
 			"qty": "x1",
 			"icon": custom_icon,
-			"desc": k_desc,
-			"clue_link": k_desc,
+			"desc": str(k.get("desc", "")),
 			"note": "[color=#00f0ff][b][LOG ANALISIS][/b][/color]\n" + str(k.get("category", "Investigasi")),
-			"extra": "[color=#00ff88][b][CATATAN SINTESIS][/b][/color]\n" + k_desc
+			"extra": "[color=#00ff88][b][CATATAN SINTESIS][/b][/color]\n" + str(k.get("desc", ""))
 		}
 	else:
 		var clean_name := ev_id.replace("_", " ").capitalize()
@@ -356,9 +323,6 @@ func unlock_deduction(deduction_id: String, bonus_memory: int = 10) -> void:
 	unlocked_deductions.append(deduction_id)
 	memory_meter += bonus_memory
 	deduction_unlocked.emit(deduction_id)
-
-func has_deduction(deduction_id: String) -> bool:
-	return unlocked_deductions.has(deduction_id)
 
 func set_flag(flag: String, value: bool = true) -> void:
 	if flag.is_empty():
@@ -391,18 +355,13 @@ func play_cutscene(cutscene_id: String, next_scene_path: String) -> void:
 		return
 	get_tree().change_scene_to_file(CUTSCENE_SCENE_PATH)
 
-func advance_to_chapter(chapter_number: int, autosave: bool = true, skip_cutscene: bool = false, cutscene_override: String = "") -> void:
+func advance_to_chapter(chapter_number: int, autosave: bool = true) -> void:
 	if chapter_number < 0 or chapter_number > TOTAL_CHAPTERS:
 		push_error("Invalid chapter number: %d" % chapter_number)
 		return
 	current_chapter = chapter_number
-	has_saved_position = false
-	saved_player_position = Vector2.ZERO
-	saved_map_id = ""
 	if autosave:
-		_skip_scene_position_capture = true
 		SaveManager.save_game(current_slot)
-		_skip_scene_position_capture = false
 	chapter_transition_started.emit(chapter_number)
 	if chapter_number == 0:
 		play_cutscene("prolog", chapter_scene_path(1))
@@ -411,12 +370,22 @@ func advance_to_chapter(chapter_number: int, autosave: bool = true, skip_cutscen
 	if not ResourceLoader.exists(target_path):
 		push_error("Chapter scene not found: " + target_path)
 		return
-	if skip_cutscene or chapter_number == 3:
-		get_tree().change_scene_to_file(target_path)
-		return
-	var default_cutscene: String = "chapter_1" if chapter_number == 2 else ("chapter_%d" % chapter_number)
-	var target_cutscene: String = cutscene_override if not cutscene_override.is_empty() else default_cutscene
-	play_cutscene(target_cutscene, target_path)
+	play_cutscene("chapter_%d" % chapter_number, target_path)
+	
+func determine_automatic_ending() -> int:
+	if suspicion_meter >= 75:
+		return 4
+	if memory_meter < 50:
+		return 5
+	if memory_meter >= 70 and suspicion_meter < 40:
+		return 2
+	if memory_meter >= 70:
+		return 1
+	return 3
+
+func resolve_automatic_ending() -> void:
+	var ending_id: int = determine_automatic_ending()
+	resolve_ending(ending_id)
 
 func resolve_ending(ending_id: int) -> void:
 	if not ENDING_TITLES.has(ending_id):
@@ -444,7 +413,7 @@ func is_ending_available(ending_id: int) -> bool:
 
 func to_save_dict() -> Dictionary:
 	var tree := get_tree()
-	if tree and not _skip_scene_position_capture:
+	if tree:
 		var player := tree.get_first_node_in_group("player") as Node2D
 		if player and is_instance_valid(player):
 			saved_player_position = player.global_position
@@ -474,7 +443,6 @@ func to_save_dict() -> Dictionary:
 			"unlocked_deductions": unlocked_deductions.duplicate(),
 			"unlocked_profiles": unlocked_profiles.duplicate(),
 			"unlocked_notes": unlocked_notes.duplicate(),
-			"unlocked_maps": unlocked_maps.duplicate(),
 		},
 		"story_flags": story_flags.duplicate(true),
 	}
@@ -507,7 +475,6 @@ func apply_save_data(data: Dictionary) -> bool:
 	_set_string_array(unlocked_deductions, unlocked_deductions if not inventory.has("unlocked_deductions") else inventory.get("unlocked_deductions", []))
 	_set_string_array(unlocked_profiles, inventory.get("unlocked_profiles", []))
 	_set_string_array(unlocked_notes, inventory.get("unlocked_notes", []))
-	_set_string_array(unlocked_maps, inventory.get("unlocked_maps", []))
 	story_flags = _default_story_flags()
 	for key in flags:
 		story_flags[key] = flags[key]
