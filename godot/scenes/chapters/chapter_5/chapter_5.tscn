@@ -4,18 +4,19 @@
 [ext_resource type="PackedScene" path="res://scenes/world.tscn" id="2_world"]
 [ext_resource type="PackedScene" path="res://scenes/common/ending_terminal.tscn" id="3_terminal"]
 [ext_resource type="PackedScene" path="res://scenes/common/interactable.tscn" id="4_interactable"]
+
 [node name="Chapter5" type="Node2D"]
 script = ExtResource("1_chapter")
 chapter_number = 5
 
 [node name="World" parent="." instance=ExtResource("2_world")]
 start_map = "indoor"
-start_spawn = Vector2(320, 280)
+start_spawn = Vector2(312, 255)
 
 [node name="EndingTerminal" parent="." instance=ExtResource("3_terminal")]
-position = Vector2(320, 200)
+position = Vector2(312, 168)
 
 [node name="MorningBriefing" parent="." instance=ExtResource("4_interactable")]
-position = Vector2(240, 240)
+position = Vector2(215, 225)
 dialogue_id = "CH5_BRIEFING"
-prompt_text = "[E] Bicara dengan Prescott"
+prompt_text = "[E] Bicara dengan Detective Prescott"
