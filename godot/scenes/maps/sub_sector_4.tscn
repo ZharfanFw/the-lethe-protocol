@@ -766,7 +766,7 @@ position = Vector2(545, 250)
 position = Vector2(470, 206)
 evidence_id = "EVID-101"
 prompt_text = "E"
-memory_bonus = 5
+memory_bonus = 2
 
 [node name="Evidence102" parent="." instance=ExtResource("3_interactable")]
 position = Vector2(340, 308)
@@ -779,21 +779,21 @@ position = Vector2(785, 352)
 evidence_id = "EVID-103"
 flag_to_set = "evid_103_collected"
 prompt_text = "E"
-memory_bonus = 10
+memory_bonus = 2
 
 [node name="Evidence104" parent="." instance=ExtResource("3_interactable")]
 position = Vector2(945, 260)
 evidence_id = "EVID-104"
 flag_to_set = "evid_104_collected"
 prompt_text = "E"
-memory_bonus = 10
+memory_bonus = 2
 
 [node name="Evidence105" parent="." instance=ExtResource("3_interactable")]
 position = Vector2(1095, 384)
 evidence_id = "EVID-105"
 flag_to_set = "evid_105_collected"
 prompt_text = "E"
-memory_bonus = 10
+memory_bonus = 2
 
 [node name="ExitTrigger" parent="." instance=ExtResource("4_exit")]
 position = Vector2(1265, 330)

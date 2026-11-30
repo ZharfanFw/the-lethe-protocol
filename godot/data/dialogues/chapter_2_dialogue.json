@@ -42,7 +42,7 @@
 					"choices": [
 						{
 							"text": "Jawab dingin dan analitis: kambinghitamkan mantan teknisi biro",
-							"memory": 15,
+							"memory": 0,
 							"suspicion": 0,
 							"flags": ["graves_token_issued", "graves_respon_dingin"],
 							"next": [
@@ -52,7 +52,7 @@
 						},
 						{
 							"text": "Pertanyakan apakah celah ini sengaja ditinggalkan arsitek masa lalu",
-							"memory": 15,
+							"memory": 12,
 							"suspicion": 20,
 							"flags": ["graves_token_issued", "graves_respon_membela"],
 							"next": [

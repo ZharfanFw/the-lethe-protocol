@@ -29,7 +29,7 @@
 					"choices": [
 						{
 							"text": "Berpura-pura patuh agar Prescott tidak curiga",
-							"memory": 5,
+							"memory": 0,
 							"suspicion": -5,
 							"flag": "ch5_briefing_done",
 							"next": [

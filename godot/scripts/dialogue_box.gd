@@ -524,46 +524,32 @@ func _animate_next_arrow() -> void:
 	arrow_tween.tween_property(next_indicator, "modulate:a", 0.35, 0.45)
 	arrow_tween.tween_property(next_indicator, "modulate:a", 1.0, 0.45)
 
-func _show_inline_cutscene(image_path: String, caption_text: String) -> void:
+func _show_inline_cutscene(image_path: String, _caption_text: String) -> void:
 	if _cutscene_overlay == null:
 		_cutscene_overlay = Control.new()
 		_cutscene_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_cutscene_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_cutscene_overlay)
+		move_child(_cutscene_overlay, 0)
 
 		var bg := ColorRect.new()
 		bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 		bg.color = Color(0.01, 0.015, 0.025, 1.0)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_cutscene_overlay.add_child(bg)
 
 		_cutscene_texture_rect = TextureRect.new()
 		_cutscene_texture_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 		_cutscene_texture_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_cutscene_texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_cutscene_texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		_cutscene_texture_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_cutscene_overlay.add_child(_cutscene_texture_rect)
-
-		var cap_bg := ColorRect.new()
-		cap_bg.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-		cap_bg.offset_top = -36
-		cap_bg.color = Color(0.02, 0.03, 0.05, 0.84)
-		_cutscene_overlay.add_child(cap_bg)
-
-		_cutscene_caption_label = Label.new()
-		_cutscene_caption_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-		_cutscene_caption_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_cutscene_caption_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		_cutscene_caption_label.add_theme_color_override("font_color", C_TEXT)
-		_cutscene_caption_label.add_theme_font_size_override("font_size", 7)
-		cap_bg.add_child(_cutscene_caption_label)
 
 	var tex := ResourceLoader.load(image_path) as Texture2D
 	if _cutscene_texture_rect:
 		_cutscene_texture_rect.texture = tex
-	if _cutscene_caption_label:
-		_cutscene_caption_label.text = caption_text
 	if main_container:
-		main_container.visible = false
-	if choice_container:
-		choice_container.visible = false
+		main_container.visible = true
 	_cutscene_overlay.visible = true
 	showing_cutscene_image = true
 

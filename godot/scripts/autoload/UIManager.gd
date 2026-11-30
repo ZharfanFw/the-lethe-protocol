@@ -7,6 +7,8 @@ const CUTSCENE_PLAYER_PATH := "res://scenes/cutscenes/cutscene_player.tscn"
 @onready var pause_menu: Control = get_node_or_null("PauseMenu")
 
 var _cutscene_overlay: CanvasLayer = null
+var _travel_curtain_layer: CanvasLayer = null
+var _travel_curtain_rect: ColorRect = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -45,13 +47,66 @@ func play_fade_transition(fade_out: bool, duration: float = 0.5) -> void:
 
 func fade_in(duration: float = 0.5) -> void:
 	if fade_rect == null:
+		set_travel_blackout(false)
 		return
 	fade_rect.modulate.a = 1.0
+	set_travel_blackout(false)
 	await play_fade_transition(false, duration)
 
 func reset_fade() -> void:
 	if fade_rect:
 		fade_rect.modulate.a = 0.0
+	set_travel_blackout(false)
+
+func _ensure_travel_curtain() -> void:
+	if _travel_curtain_layer and is_instance_valid(_travel_curtain_layer):
+		return
+	_travel_curtain_layer = CanvasLayer.new()
+	_travel_curtain_layer.name = "TravelCurtain"
+	_travel_curtain_layer.layer = 50
+	_travel_curtain_layer.visible = false
+	_travel_curtain_rect = ColorRect.new()
+	_travel_curtain_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_travel_curtain_rect.color = Color(0, 0, 0, 1)
+	_travel_curtain_rect.modulate.a = 0.0
+	_travel_curtain_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_travel_curtain_layer.add_child(_travel_curtain_rect)
+	add_child(_travel_curtain_layer)
+
+func set_travel_blackout(active: bool, fade_duration: float = 0.0) -> void:
+	if active:
+		_ensure_travel_curtain()
+		_travel_curtain_layer.visible = true
+		if fade_duration > 0.0:
+			var tween := create_tween()
+			tween.tween_property(_travel_curtain_rect, "modulate:a", 1.0, fade_duration)
+			await tween.finished
+		else:
+			_travel_curtain_rect.modulate.a = 1.0
+	else:
+		if _travel_curtain_layer == null or not is_instance_valid(_travel_curtain_layer):
+			return
+		if fade_duration > 0.0 and _travel_curtain_layer.visible:
+			var tween := create_tween()
+			tween.tween_property(_travel_curtain_rect, "modulate:a", 0.0, fade_duration)
+			await tween.finished
+		if is_instance_valid(_travel_curtain_rect):
+			_travel_curtain_rect.modulate.a = 0.0
+		if is_instance_valid(_travel_curtain_layer):
+			_travel_curtain_layer.visible = false
+
+func say_over_black(speaker: String, lines: Array) -> void:
+	await set_travel_blackout(true, 0.12)
+	var box := get_dialogue_box()
+	if box == null or not box.has_method("start_dialogue"):
+		return
+	var prev_layer: int = box.layer
+	box.layer = 60
+	box.start_dialogue(speaker, lines)
+	if box.get("is_active") == true:
+		await box.dialogue_ended
+	if is_instance_valid(box):
+		box.layer = prev_layer
 
 func is_cutscene_overlay_active() -> bool:
 	return _cutscene_overlay != null and is_instance_valid(_cutscene_overlay)

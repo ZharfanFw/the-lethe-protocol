@@ -38,16 +38,24 @@ func _run() -> void:
 	ev205.interact()
 	await _advance_dialogue(dlg)
 
-	# Wait for CH3_ALIBI, pick option 0 -> triggers _go_to_chapter_3() automatically
+	# Wait for CH3_ALIBI, pick option 0 -> player remains in Van until interacting with ExitTrigger
 	await get_tree().create_timer(0.45).timeout
 	assert(dlg.is_active, "Prescott CH3_ALIBI must activate!")
 	await _advance_dialogue(dlg)
 	assert(GameManager.has_flag("ch3_alibi_cleared"), "ch3_alibi_cleared must be set!")
 	assert(GameManager.has_flag("ch3_alibi_calm"), "ch3_alibi_calm must be set for option 0!")
+	assert(get_tree().current_scene.scene_file_path == "res://scenes/chapters/chapter_2/chapter_2.tscn", "Chapter 2 must stay in Van until ExitTrigger is used!")
 
-	await get_tree().create_timer(0.8).timeout
+	var exit_trigger: Node = ch2.world.current_map.get_node_or_null("ExitTrigger")
+	assert(exit_trigger != null, "ExitTrigger must exist in Van map!")
+	exit_trigger.set("player_in_zone", true)
+	exit_trigger.try_transition()
+	await get_tree().create_timer(0.25).timeout
+	await _advance_dialogue(UIManager.get_dialogue_box())
+
+	await get_tree().create_timer(0.6).timeout
 	var ch3: Node = get_tree().current_scene
-	assert(ch3 != null and ch3.scene_file_path == "res://scenes/chapters/chapter_3/chapter_3.tscn", "Chapter 2 must auto-advance directly into Chapter 3!")
+	assert(ch3 != null and ch3.scene_file_path == "res://scenes/chapters/chapter_3/chapter_3.tscn", "ExitTrigger must advance Chapter 2 into Chapter 3!")
 	assert(GameManager.current_chapter == 3, "GameManager.current_chapter must be 3!")
 	assert(GameManager.has_flag("chapter_2_completed"), "chapter_2_completed must be set!")
 	assert(str(ch3.world.current_map_id) == "ch3_sector0", "Chapter 3 must start in ch3_sector0!")
@@ -121,7 +129,7 @@ func _run() -> void:
 
 	# Transition to Undercity
 	ch3._on_sector0_door_touched(ch3.world.player)
-	await get_tree().create_timer(0.1).timeout
+	await get_tree().create_timer(0.25).timeout
 	await _advance_dialogue(UIManager.get_dialogue_box())
 	await get_tree().create_timer(0.55).timeout
 

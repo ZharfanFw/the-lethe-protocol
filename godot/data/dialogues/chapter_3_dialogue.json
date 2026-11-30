@@ -106,7 +106,7 @@
 					"choices": [
 						{
 							"text": "Teriakkan peringatan ranjau palsu & bisikkan sandi 12094 ke Shaw",
-							"memory": 25,
+							"memory": 18,
 							"suspicion": 30,
 							"flags": ["garrick_shaw_resolved", "garrick_shaw_saved", "garrick_shaw_spared"],
 							"next": [
@@ -120,7 +120,7 @@
 						},
 						{
 							"text": "Perintahkan tembak fosfor demi menjaga penyamaran",
-							"memory": 10,
+							"memory": 2,
 							"suspicion": -25,
 							"flags": ["garrick_shaw_resolved", "garrick_shaw_saved", "garrick_shaw_killed"],
 							"next": [

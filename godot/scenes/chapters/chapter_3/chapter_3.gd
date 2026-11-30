@@ -159,7 +159,7 @@ func _on_locker_unlocked() -> void:
 	GameManager.set_flag("sektor0_drawer_unlocked", true)
 	GameManager.add_evidence("EVID-301")
 	GameManager.add_evidence("EVID-302")
-	GameManager.add_memory(20)
+	GameManager.add_memory(5)
 	GameManager.unlock_note("sektor_0_laci")
 	GameManager.unlock_note("undercity_shaw")
 
@@ -188,8 +188,11 @@ func _configure_sector0_exit_door(map_node: Node) -> void:
 	if not exit_door:
 		return
 	exit_door.set("target_map", "")
-	if not exit_door.body_entered.is_connected(_on_sector0_door_touched):
-		exit_door.body_entered.connect(_on_sector0_door_touched)
+	if exit_door.has_signal("door_interacted") and not exit_door.door_interacted.is_connected(_on_sector0_door_interacted):
+		exit_door.door_interacted.connect(_on_sector0_door_interacted)
+
+func _on_sector0_door_interacted() -> void:
+	_on_sector0_door_touched(world.get("player") as Node2D)
 
 func _on_sector0_door_touched(body: Node2D) -> void:
 	if _door_transitioning or not body.is_in_group("player"):
@@ -203,14 +206,12 @@ func _on_sector0_door_touched(body: Node2D) -> void:
 	var player_node := world.get("player") as Node
 	if player_node:
 		player_node.set("can_move", false)
-	UIManager.say("Arthur Vance", [
+	await UIManager.say_over_black("Arthur Vance", [
 		"Dengan ukiran kayu dan kaset mikro di saku mantelku, aku menyelinap turun ke terowongan tua menuju Stasiun Maglev Undercity."
 	])
-	var dlg := UIManager.get_dialogue_box()
-	if dlg and is_instance_valid(dlg):
-		await dlg.dialogue_ended
 	if world and world.has_method("_on_door_entered"):
 		await world._on_door_entered("ch3_undercity", Vector2(76, 276))
+	UIManager.set_travel_blackout(false)
 	_door_transitioning = false
 
 func _on_undercity_loaded() -> void:

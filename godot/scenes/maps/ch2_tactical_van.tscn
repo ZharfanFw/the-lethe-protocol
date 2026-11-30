@@ -221,5 +221,5 @@ color = Color(0, 0.85, 1, 0.35)
 position = Vector2(292, 74)
 quest_evidence_id = "EVID-203"
 quest_flag = "colin_sparrow_met"
-quest_memory_bonus = 35
+quest_memory_bonus = 5
 quest_cutscene_id = "chapter_2"

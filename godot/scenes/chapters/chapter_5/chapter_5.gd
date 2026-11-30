@@ -4,7 +4,6 @@ extends "res://scenes/chapters/chapter_base.gd"
 @onready var world: Node = $World
 
 var _intro_triggered: bool = false
-var _prop_badges: Dictionary = {}
 
 var _prescott_node: Node2D
 var _prescott_sprite: AnimatedSprite2D
@@ -19,8 +18,6 @@ func _ready() -> void:
 	_setup_morning_room.call_deferred()
 	_build_dawn_overlay()
 	_build_room_props.call_deferred()
-	_connect_dialogue_updates.call_deferred()
-	_refresh_prop_states.call_deferred()
 	_trigger_morning_intro.call_deferred()
 
 func _physics_process(delta: float) -> void:
@@ -62,9 +59,7 @@ func _build_room_props() -> void:
 	if terminal:
 		terminal.z_index = 5
 		_ensure_interact_reach(terminal, 34.0)
-		_attach_terminal_prop(terminal, "TERMINAL", "TERMINAL SATELIT", Color("#00f0ff"))
-
-	_refresh_prop_states()
+		_attach_terminal_prop(terminal, "TERMINAL SATELIT", Color("#00f0ff"))
 
 func _attach_prescott_animated_sprite(target: Node2D) -> void:
 	var target_visible_height: float = _get_arthur_visible_height()
@@ -89,8 +84,6 @@ func _attach_prescott_animated_sprite(target: Node2D) -> void:
 	target.add_child(anim_sprite)
 	_prescott_sprite = anim_sprite
 	_play_prescott_anim("down", false)
-
-	_add_centered_labels(target, "PRESCOTT", "DETECTIVE PRESCOTT", target_visible_height * 0.5 + 3.0)
 
 func _load_prescott_base_textures() -> Dictionary:
 	var result: Dictionary = {}
@@ -386,7 +379,7 @@ func _ensure_interact_reach(target: Node2D, min_radius: float) -> void:
 				expanded.radius = min_radius
 				child.shape = expanded
 
-func _attach_terminal_prop(target: Node2D, key: String, title_text: String, accent: Color) -> void:
+func _attach_terminal_prop(target: Node2D, title_text: String, accent: Color) -> void:
 	var hw: float = 22.0
 	var hh: float = 11.0
 	var rect_pts := PackedVector2Array([
@@ -422,53 +415,6 @@ func _attach_terminal_prop(target: Node2D, key: String, title_text: String, acce
 	var pulse := create_tween().set_loops()
 	pulse.tween_property(screen, "modulate:a", 0.35, 0.7)
 	pulse.tween_property(screen, "modulate:a", 1.0, 0.7)
-
-	_add_centered_labels(target, key, title_text, hh + 3.0)
-
-func _add_centered_labels(target: Node2D, key: String, title_text: String, offset_y: float) -> void:
-	var box := VBoxContainer.new()
-	box.position = Vector2(-65, offset_y)
-	box.size = Vector2(130, 26)
-	box.add_theme_constant_override("separation", 0)
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	target.add_child(box)
-
-	var title_lbl := Label.new()
-	title_lbl.text = title_text
-	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_lbl.add_theme_font_size_override("font_size", 6)
-	title_lbl.add_theme_color_override("font_color", Color("#e8fcff"))
-	title_lbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.95))
-	title_lbl.add_theme_constant_override("outline_size", 2)
-	title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(title_lbl)
-
-	var status_lbl := Label.new()
-	status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	status_lbl.add_theme_font_size_override("font_size", 6)
-	status_lbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.95))
-	status_lbl.add_theme_constant_override("outline_size", 2)
-	status_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(status_lbl)
-	_prop_badges[key] = status_lbl
-
-func _connect_dialogue_updates() -> void:
-	var dlg: Variant = UIManager.get_dialogue_box()
-	if dlg and not dlg.dialogue_ended.is_connected(_refresh_prop_states):
-		dlg.dialogue_ended.connect(_refresh_prop_states)
-
-func _refresh_prop_states() -> void:
-	var talked := GameManager.has_flag("ch5_briefing_done")
-	_set_badge("PRESCOTT", "[SELESAI]" if talked else "[1. BICARA]", Color("#34d399") if talked else Color("#fbbf24"))
-	_set_badge("TERMINAL", "[2. PILIH ENDING]" if talked else "[TERMINAL AKTIF]", Color("#34d399") if talked else Color("#00f0ff"))
-
-func _set_badge(key: String, text: String, color: Color) -> void:
-	if _prop_badges.has(key):
-		var lbl: Label = _prop_badges[key]
-		lbl.text = text
-		lbl.add_theme_color_override("font_color", color)
 
 func _trigger_morning_intro() -> void:
 	if _intro_triggered or GameManager.has_flag("ch5_intro_done"):

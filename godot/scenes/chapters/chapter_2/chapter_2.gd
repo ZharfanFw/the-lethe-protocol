@@ -8,7 +8,6 @@ extends "res://scenes/chapters/chapter_base.gd"
 var _current_exit_door: Area2D = null
 var _door_transitioning: bool = false
 var _prescott_van_triggered: bool = false
-var _advancing_to_ch3: bool = false
 
 func _ready() -> void:
 	super._ready()
@@ -90,11 +89,11 @@ func _configure_office_exit_door(map_node: Node) -> void:
 		return
 	_current_exit_door = exit_door
 	exit_door.set("target_map", "")
-	if not exit_door.body_entered.is_connected(_on_office_door_touched):
-		exit_door.body_entered.connect(_on_office_door_touched)
+	if exit_door.has_signal("door_interacted") and not exit_door.door_interacted.is_connected(_on_office_door_interacted):
+		exit_door.door_interacted.connect(_on_office_door_interacted)
 
-func _on_office_door_touched(body: Node2D) -> void:
-	if _door_transitioning or not body.is_in_group("player"):
+func _on_office_door_interacted() -> void:
+	if _door_transitioning:
 		return
 	if not GameManager.has_flag("graves_token_issued"):
 		UIManager.say("Arthur Vance", [
@@ -105,15 +104,13 @@ func _on_office_door_touched(body: Node2D) -> void:
 	var player_node := world.get("player") as Node
 	if player_node:
 		player_node.set("can_move", false)
-	UIManager.say("Arthur Vance", [
+	await UIManager.say_over_black("Arthur Vance", [
 		"Pasukan elit Unit V-09 menyisir dok kargo Whitehall Bawah di bawah guyuran hujan asam.",
 		"Setelah pengepungan singkat, buronan 'Sparrow' berhasil dibekuk dan diborgol ke dalam bilik kedap suara Van Komando Taktis."
 	])
-	var dlg := UIManager.get_dialogue_box()
-	if dlg and is_instance_valid(dlg):
-		await dlg.dialogue_ended
 	if world and world.has_method("_on_door_entered"):
 		await world._on_door_entered("ch2_dock", Vector2(320, 275))
+	UIManager.set_travel_blackout(false)
 	_door_transitioning = false
 
 func _on_van_loaded() -> void:
@@ -151,7 +148,6 @@ func _on_van_dialogue_ended() -> void:
 	if not world or str(world.get("current_map_id")) != "ch2_dock":
 		return
 	if GameManager.has_flag("ch3_alibi_cleared"):
-		_go_to_chapter_3.call_deferred()
 		return
 	if _prescott_van_triggered:
 		return
@@ -189,20 +185,6 @@ func _trigger_prescott_van_entry() -> void:
 	if prescott and is_instance_valid(prescott):
 		prescott.position = Vector2(264, 282)
 		_refresh_prescott_van_lines(prescott)
-
-	if GameManager.has_flag("ch3_alibi_cleared"):
-		_go_to_chapter_3()
-
-func _go_to_chapter_3() -> void:
-	if _advancing_to_ch3 or not is_inside_tree():
-		return
-	_advancing_to_ch3 = true
-	GameManager.set_flag("chapter_2_completed", true)
-	var player_node := world.get("player") as Node
-	if player_node:
-		player_node.set("can_move", false)
-	await UIManager.play_fade_transition(true, 0.35)
-	GameManager.advance_to_chapter(3, true, true)
 
 func _refresh_prescott_van_lines(prescott: Node) -> void:
 	if GameManager.has_flag("ch3_alibi_aggressive"):

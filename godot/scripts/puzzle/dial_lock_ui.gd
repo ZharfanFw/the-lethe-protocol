@@ -7,8 +7,8 @@ signal cancelled
 const TARGET_CODE: Array[int] = [1, 2, 0, 9, 4]
 const CUTSCENE_TEXTURE := preload("res://assets/cutscenes/chapter3-slide1.png")
 const CUTSCENE_CAPTIONS: Array[String] = [
-	"Setelah kombinasi 5 digit dimasukkan, laci besi itu terbuka. Di dalamnya terdapat dua artefak berharga: Lempengan Ukiran Kayu Beraksara Nusantara milik ayahmu, Edward Vance dan Kaset Mikro Analog Kuno berisi rekaman suaramu sendiri di masa lalu. Kau memasang earphone pemutar sakumu dan mulai memutar rekamannya.\n[Tekan E / Enter / Klik untuk melanjutkan]",
-	"\"Dengarkan, Arthur... Kau yang menanam Protokol Jayabaya. Kunci logikanya ada pada ukiran kayu ayahmu. Tapi modul fisik peluncurnya ada pada Komandan Garrick Shaw. Pergilah padanya, satukan kuncinya!\"\n[Tekan E / Enter / Klik untuk melanjutkan]"
+	"Setelah kombinasi 5 digit dimasukkan, laci besi itu terbuka. Di dalamnya terdapat dua artefak berharga: Lempengan Ukiran Kayu Beraksara Nusantara milik ayahmu, Edward Vance dan Kaset Mikro Analog Kuno berisi rekaman suaramu sendiri di masa lalu. Kau memasang earphone pemutar sakumu dan mulai memutar rekamannya.",
+	"\"Dengarkan, Arthur... Kau yang menanam Protokol Jayabaya. Kunci logikanya ada pada ukiran kayu ayahmu. Tapi modul fisik peluncurnya ada pada Komandan Garrick Shaw. Pergilah padanya, satukan kuncinya!\""
 ]
 
 var _open: bool = false
@@ -148,26 +148,59 @@ func _build_ui() -> void:
 	tex_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	tex_rect.texture = CUTSCENE_TEXTURE
 	tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_cutscene_root.add_child(tex_rect)
 
-	var caption_bg := ColorRect.new()
-	caption_bg.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	caption_bg.offset_top = -92
-	caption_bg.color = Color(0.02, 0.03, 0.05, 0.88)
-	_cutscene_root.add_child(caption_bg)
+	var dlg_box := Panel.new()
+	dlg_box.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	dlg_box.offset_left = 24
+	dlg_box.offset_right = -24
+	dlg_box.offset_top = -84
+	dlg_box.offset_bottom = -14
+	var dlg_style := StyleBoxFlat.new()
+	dlg_style.bg_color = Color(0.02, 0.08, 0.14, 0.96)
+	dlg_style.border_color = Color(0.0, 0.941176, 1.0, 0.85)
+	dlg_style.set_border_width_all(2)
+	dlg_style.set_corner_radius_all(4)
+	dlg_box.add_theme_stylebox_override("panel", dlg_style)
+	_cutscene_root.add_child(dlg_box)
+
+	var name_box := Panel.new()
+	name_box.position = Vector2(0, -24)
+	name_box.size = Vector2(150, 22)
+	var name_style := StyleBoxFlat.new()
+	name_style.bg_color = Color(0.04, 0.16, 0.28, 0.98)
+	name_style.border_color = Color(0.0, 0.941176, 1.0, 0.85)
+	name_style.border_width_left = 2
+	name_style.border_width_top = 2
+	name_style.border_width_right = 2
+	name_style.corner_radius_top_left = 4
+	name_style.corner_radius_top_right = 4
+	name_box.add_theme_stylebox_override("panel", name_style)
+	dlg_box.add_child(name_box)
+
+	var speaker_lbl := Label.new()
+	speaker_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	speaker_lbl.text = "Arthur Vance"
+	speaker_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	speaker_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	speaker_lbl.add_theme_font_size_override("font_size", 8)
+	speaker_lbl.add_theme_color_override("font_color", Color("#00f0ff"))
+	name_box.add_child(speaker_lbl)
 
 	_cutscene_caption = Label.new()
 	_cutscene_caption.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_cutscene_caption.offset_left = 18
-	_cutscene_caption.offset_right = -18
-	_cutscene_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_cutscene_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_cutscene_caption.offset_left = 16
+	_cutscene_caption.offset_right = -24
+	_cutscene_caption.offset_top = 10
+	_cutscene_caption.offset_bottom = -10
+	_cutscene_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_cutscene_caption.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_cutscene_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_cutscene_caption.text = CUTSCENE_CAPTIONS[0]
-	_cutscene_caption.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0))
-	_cutscene_caption.add_theme_font_size_override("font_size", 7)
-	caption_bg.add_child(_cutscene_caption)
+	_cutscene_caption.add_theme_color_override("font_color", Color(0.909804, 0.988235, 1.0, 1.0))
+	_cutscene_caption.add_theme_font_size_override("font_size", 8)
+	dlg_box.add_child(_cutscene_caption)
 
 func _set_all_hidden() -> void:
 	_backdrop.visible = false

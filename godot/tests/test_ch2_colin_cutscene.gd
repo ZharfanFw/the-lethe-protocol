@@ -71,7 +71,7 @@ func _run() -> void:
 	assert(GameManager.has_flag("colin_sparrow_met"), "colin_sparrow_met flag must be set!")
 	assert(GameManager.has_evidence("EVID-203"), "EVID-203 must be collected!")
 	assert(GameManager.has_note("identitas_thur"), "identitas_thur note must be unlocked!")
-	assert(GameManager.memory_meter >= 35, "Colin memory bonus must be granted!")
+	assert(GameManager.memory_meter >= 5, "Colin memory bonus must be granted!")
 
 	# Second interaction with Colin uses dead body description dialogue (not overlay cutscene)
 	colin._unhandled_input(ev_e)

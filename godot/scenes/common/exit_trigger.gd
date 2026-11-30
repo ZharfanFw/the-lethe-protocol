@@ -8,6 +8,8 @@ signal transition_requested(target_chapter: int)
 @export var prompt_message: String = "[E] Lanjut ke chapter berikutnya"
 @export var skip_cutscene: bool = false
 @export var cutscene_id: String = ""
+@export var travel_speaker: String = "Arthur Vance"
+@export var travel_lines: Array[String] = []
 
 var player_in_zone: bool = false
 var transitioning: bool = false
@@ -76,7 +78,13 @@ func try_transition() -> void:
 	transitioning = true
 	if _prompt:
 		_prompt.visible = false
+	var player_node := get_tree().get_first_node_in_group("player")
+	if player_node:
+		player_node.set("can_move", false)
 	GameManager.set_flag("chapter_%d_completed" % (target_next_chapter - 1), true)
 	transition_requested.emit(target_next_chapter)
-	await UIManager.play_fade_transition(true, 0.4)
+	await UIManager.set_travel_blackout(true, 0.12)
+	if not travel_lines.is_empty():
+		await UIManager.say_over_black(travel_speaker, travel_lines)
+	await UIManager.play_fade_transition(true, 0.25)
 	GameManager.advance_to_chapter(target_next_chapter, true, skip_cutscene, cutscene_id)
