@@ -84,6 +84,7 @@ func _ready() -> void:
 	base_scale = Vector2(fit, fit)
 	main_panel.scale = base_scale
 	
+	_resolve_item_icons()
 	_sync_inventory_from_game_manager()
 	GameManager.inventory_updated.connect(_sync_inventory_from_game_manager)
 	
@@ -98,6 +99,17 @@ func _ready() -> void:
 	
 	_update_hp_ui(false)
 	_refresh_ui()
+
+func _resolve_item_icons() -> void:
+	for item in inventory:
+		var path := "res://assets/items/" + str(item.get("id", "")) + ".png"
+		if ResourceLoader.exists(path):
+			item["icon"] = load(path)
+	for rec in recipes:
+		var res_item: Dictionary = rec.get("result", {})
+		var path := "res://assets/items/" + str(res_item.get("id", "")) + ".png"
+		if ResourceLoader.exists(path):
+			res_item["icon"] = load(path)
 
 func _sync_inventory_from_game_manager() -> void:
 	if not GameManager:
@@ -118,6 +130,7 @@ func open_combiner() -> void:
 	var focus_owner := get_viewport().gui_get_focus_owner()
 	if focus_owner:
 		focus_owner.release_focus()
+	_resolve_item_icons()
 	_sync_inventory_from_game_manager()
 	visible = true; is_animating = true; _set_content_visible(false)
 	combiner_opened.emit()
@@ -382,6 +395,7 @@ func _on_combine_pressed() -> void:
 	if not unlocked_any:
 		GameManager.add_memory(15)
 	
+	_resolve_item_icons()
 	_sync_inventory_from_game_manager()
 	mystery_lbl.visible = false
 	icon_result.texture = new_item.get("icon", default_icon)

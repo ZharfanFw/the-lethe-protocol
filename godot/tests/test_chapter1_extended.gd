@@ -235,7 +235,9 @@ func _ready() -> void:
 	
 	print("Miller multi-stage interrogation & profile unlock verified.")
 	
-	# 10. Collect Evidence103 & check Synthesis Tutorial
+	# 10. Move to Warehouse & Collect Evidence103 & check Synthesis Tutorial
+	ch1.world._load_map("ch1_warehouse", Vector2(56, 260))
+	await get_tree().create_timer(0.2).timeout
 	var evid103 = ch1.find_child("Evidence103", true, false)
 	assert(evid103 != null, "Evidence103 must exist!")
 	evid103.player_in_zone = true

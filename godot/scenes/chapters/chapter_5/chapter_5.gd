@@ -379,9 +379,9 @@ func _ensure_interact_reach(target: Node2D, min_radius: float) -> void:
 				expanded.radius = min_radius
 				child.shape = expanded
 
-func _attach_terminal_prop(target: Node2D, title_text: String, accent: Color) -> void:
-	var hw: float = 22.0
-	var hh: float = 11.0
+func _attach_terminal_prop(target: Node2D, _title_text: String, accent: Color) -> void:
+	var hw: float = 24.0
+	var hh: float = 13.0
 	var rect_pts := PackedVector2Array([
 		Vector2(-hw, -hh),
 		Vector2(hw, -hh),
@@ -402,19 +402,16 @@ func _attach_terminal_prop(target: Node2D, title_text: String, accent: Color) ->
 	border.default_color = accent
 	target.add_child(border)
 
-	var screen := Polygon2D.new()
-	screen.polygon = PackedVector2Array([
-		Vector2(-hw + 4, -hh + 4),
-		Vector2(hw - 4, -hh + 4),
-		Vector2(hw - 4, -hh + 10),
-		Vector2(-hw + 4, -hh + 10)
-	])
-	screen.color = accent
-	target.add_child(screen)
-
-	var pulse := create_tween().set_loops()
-	pulse.tween_property(screen, "modulate:a", 0.35, 0.7)
-	pulse.tween_property(screen, "modulate:a", 1.0, 0.7)
+	if ResourceLoader.exists("res://assets/items/EVID-404.png"):
+		var key_icon := Sprite2D.new()
+		key_icon.texture = load("res://assets/items/EVID-404.png")
+		key_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		key_icon.scale = Vector2(0.42, 0.42)
+		key_icon.position = Vector2(0, -1)
+		target.add_child(key_icon)
+		var pulse := create_tween().set_loops()
+		pulse.tween_property(key_icon, "modulate:a", 0.55, 0.75)
+		pulse.tween_property(key_icon, "modulate:a", 1.0, 0.75)
 
 func _trigger_morning_intro() -> void:
 	if _intro_triggered or GameManager.has_flag("ch5_intro_done"):

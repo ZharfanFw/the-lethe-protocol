@@ -306,7 +306,10 @@ func replace_evidence(remove_ids: Array, new_id: String) -> void:
 func get_evidence_display_dict(ev_id: String) -> Dictionary:
 	var base_icon := preload("res://icon.svg")
 	var custom_icon := base_icon
-	if ev_id == "EVID-101" and ResourceLoader.exists("res://assets/wallpaper/Kaset2.png"):
+	var item_icon_path := "res://assets/items/" + ev_id + ".png"
+	if ResourceLoader.exists(item_icon_path):
+		custom_icon = load(item_icon_path)
+	elif ev_id == "EVID-101" and ResourceLoader.exists("res://assets/wallpaper/Kaset2.png"):
 		custom_icon = load("res://assets/wallpaper/Kaset2.png")
 	elif ev_id == "EVID-302" and ResourceLoader.exists("res://assets/wallpaper/Kaset.png"):
 		custom_icon = load("res://assets/wallpaper/Kaset.png")

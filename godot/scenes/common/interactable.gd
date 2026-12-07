@@ -13,18 +13,44 @@ signal collected(evidence_id: String)
 @export var memory_bonus: int = 0
 @export var suspicion_bonus: int = 0
 @export var required_evidence: Array[String] = []
+@export var show_world_item: bool = false
+@export var disappear_on_pickup: bool = true
+@export var world_item_offset: Vector2 = Vector2.ZERO
+@export var world_item_scale: float = 0.4
 
 var player_in_zone: bool = false
 var consumed: bool = false
 var _prompt: Label
+var _world_item: Sprite2D
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+	_build_world_item()
 	_build_prompt()
 	if one_shot and not flag_to_set.is_empty() and GameManager.has_flag(flag_to_set):
 		consumed = true
 		queue_free()
+
+func _build_world_item() -> void:
+	if not show_world_item or evidence_id.is_empty():
+		return
+	if disappear_on_pickup and (GameManager.has_evidence(evidence_id) or (not flag_to_set.is_empty() and GameManager.has_flag(flag_to_set))):
+		return
+	var tex_path := "res://assets/items/" + evidence_id + ".png"
+	if not ResourceLoader.exists(tex_path):
+		if evidence_id == "EVID-101" and ResourceLoader.exists("res://assets/wallpaper/Kaset2.png"):
+			tex_path = "res://assets/wallpaper/Kaset2.png"
+		elif evidence_id == "EVID-302" and ResourceLoader.exists("res://assets/wallpaper/Kaset.png"):
+			tex_path = "res://assets/wallpaper/Kaset.png"
+		else:
+			return
+	_world_item = Sprite2D.new()
+	_world_item.texture = load(tex_path)
+	_world_item.position = world_item_offset
+	_world_item.scale = Vector2(world_item_scale, world_item_scale)
+	_world_item.z_index = 2
+	add_child(_world_item)
 
 func _build_prompt() -> void:
 	_prompt = Label.new()
@@ -120,6 +146,8 @@ func interact() -> void:
 		GameManager.unlock_profile_by_name(active_speaker)
 		UIManager.say(active_speaker, active_lines)
 	collected.emit(evidence_id)
+	if disappear_on_pickup and _world_item:
+		_world_item.visible = false
 	if one_shot:
 		consumed = true
 		if _prompt:

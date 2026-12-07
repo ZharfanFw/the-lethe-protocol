@@ -1,0 +1,215 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/common/interactable.tscn" id="1_interactable"]
+[ext_resource type="PackedScene" path="res://scenes/common/exit_trigger.tscn" id="2_exit"]
+[ext_resource type="Script" path="res://scripts/map_door.gd" id="3_door_script"]
+[ext_resource type="Script" path="res://scripts/common/rotating_prop.gd" id="4_rotating"]
+[ext_resource type="Texture2D" path="res://assets/map/subsector4_warehouse.png" id="5_map_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
+size = Vector2(680, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_bottom"]
+size = Vector2(680, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_side"]
+size = Vector2(16, 440)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rack"]
+size = Vector2(140, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_oil_drum"]
+size = Vector2(48, 44)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vent_unit"]
+size = Vector2(86, 38)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_generator"]
+size = Vector2(92, 52)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
+size = Vector2(28, 76)
+
+[sub_resource type="Gradient" id="Gradient_wh_light"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_wh_light"]
+gradient = SubResource("Gradient_wh_light")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[node name="SubSector4Warehouse" type="Node2D"]
+y_sort_enabled = true
+
+[node name="MapSprite" type="Sprite2D" parent="."]
+z_index = -1
+texture = ExtResource("5_map_tex")
+centered = false
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 1
+
+[node name="TopShape" type="CollisionShape2D" parent="Walls"]
+position = Vector2(340, 16)
+shape = SubResource("RectangleShape2D_wall_top")
+
+[node name="BottomShape" type="CollisionShape2D" parent="Walls"]
+position = Vector2(340, 428)
+shape = SubResource("RectangleShape2D_wall_bottom")
+
+[node name="LeftShape" type="CollisionShape2D" parent="Walls"]
+position = Vector2(8, 220)
+shape = SubResource("RectangleShape2D_wall_side")
+
+[node name="RightShape" type="CollisionShape2D" parent="Walls"]
+position = Vector2(672, 220)
+shape = SubResource("RectangleShape2D_wall_side")
+
+[node name="StorageRackNW" type="StaticBody2D" parent="."]
+position = Vector2(190, 74)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Shape" type="CollisionShape2D" parent="StorageRackNW"]
+shape = SubResource("RectangleShape2D_rack")
+
+[node name="StorageRackNE" type="StaticBody2D" parent="."]
+position = Vector2(480, 74)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Shape" type="CollisionShape2D" parent="StorageRackNE"]
+shape = SubResource("RectangleShape2D_rack")
+
+[node name="StorageRackS" type="StaticBody2D" parent="."]
+position = Vector2(250, 378)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Shape" type="CollisionShape2D" parent="StorageRackS"]
+shape = SubResource("RectangleShape2D_rack")
+
+[node name="OilDrumProp" type="StaticBody2D" parent="."]
+position = Vector2(165, 220)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Shape" type="CollisionShape2D" parent="OilDrumProp"]
+shape = SubResource("RectangleShape2D_oil_drum")
+
+[node name="VentUnitProp" type="StaticBody2D" parent="."]
+position = Vector2(330, 155)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Shape" type="CollisionShape2D" parent="VentUnitProp"]
+shape = SubResource("RectangleShape2D_vent_unit")
+
+[node name="OldGeneratorProp" type="StaticBody2D" parent="."]
+position = Vector2(465, 270)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Shape" type="CollisionShape2D" parent="OldGeneratorProp"]
+shape = SubResource("RectangleShape2D_generator")
+
+[node name="Evidence103" parent="." instance=ExtResource("1_interactable")]
+position = Vector2(165, 266)
+evidence_id = "EVID-103"
+flag_to_set = "evid_103_collected"
+prompt_text = "E"
+memory_bonus = 2
+show_world_item = true
+disappear_on_pickup = true
+world_item_offset = Vector2(0, -44)
+world_item_scale = 0.42
+
+[node name="Evidence104" parent="." instance=ExtResource("1_interactable")]
+position = Vector2(330, 198)
+evidence_id = "EVID-104"
+flag_to_set = "evid_104_collected"
+prompt_text = "E"
+memory_bonus = 2
+show_world_item = false
+disappear_on_pickup = false
+
+[node name="Evidence105" parent="." instance=ExtResource("1_interactable")]
+position = Vector2(465, 318)
+evidence_id = "EVID-105"
+flag_to_set = "evid_105_collected"
+prompt_text = "E"
+memory_bonus = 2
+show_world_item = true
+disappear_on_pickup = true
+world_item_offset = Vector2(20, -36)
+world_item_scale = 0.42
+
+[node name="OfficeDoor" type="Area2D" parent="."]
+position = Vector2(26, 260)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("3_door_script")
+target_map = "ch1_subsector4"
+spawn_position = Vector2(582, 280)
+
+[node name="DoorShape" type="CollisionShape2D" parent="OfficeDoor"]
+shape = SubResource("RectangleShape2D_door")
+
+[node name="ExitTrigger" parent="." instance=ExtResource("2_exit")]
+position = Vector2(640, 262)
+target_next_chapter = 2
+required_flags = Array[String](["miller_interrogated", "evid_103_collected", "evid_104_collected", "evid_105_collected"])
+prompt_message = "E"
+cutscene_id = "chapter_1"
+
+[node name="ExhaustFanWest" type="Node2D" parent="."]
+z_index = 6
+position = Vector2(90, 48)
+script = ExtResource("4_rotating")
+rotation_speed_deg = 140.0
+prop_radius = 14.0
+
+[node name="ExhaustFanEast" type="Node2D" parent="."]
+z_index = 6
+position = Vector2(590, 48)
+script = ExtResource("4_rotating")
+rotation_speed_deg = -110.0
+prop_radius = 14.0
+
+[node name="AcidRainParticles" type="CPUParticles2D" parent="."]
+z_index = 20
+position = Vector2(340, -10)
+amount = 110
+lifetime = 1.2
+preprocess = 0.6
+emission_shape = 3
+emission_rect_extents = Vector2(360, 14)
+direction = Vector2(-0.22, 1)
+spread = 6.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 250.0
+initial_velocity_max = 330.0
+scale_amount_min = 1.5
+scale_amount_max = 2.3
+color = Color(0.45, 0.88, 1, 0.35)
+
+[node name="WarehouseModulate" type="CanvasModulate" parent="."]
+color = Color(0.65, 0.73, 0.87, 1)
+
+[node name="VentNeonLight" type="PointLight2D" parent="."]
+position = Vector2(330, 165)
+color = Color(0.25, 1, 0.65, 1)
+energy = 0.85
+texture = SubResource("GradientTexture2D_wh_light")
+texture_scale = 1.8
+
+[node name="GeneratorLight" type="PointLight2D" parent="."]
+position = Vector2(465, 270)
+color = Color(0, 0.92, 1, 1)
+energy = 0.85
+texture = SubResource("GradientTexture2D_wh_light")
+texture_scale = 1.9

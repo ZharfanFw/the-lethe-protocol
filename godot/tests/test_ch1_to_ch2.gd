@@ -19,9 +19,9 @@ func _run() -> void:
 	assert(ch1 != null and ch1.name == "Chapter1", "Current scene must be Chapter1!")
 	assert(ch1.world != null, "Chapter1.world must exist!")
 
-	ch1.world._load_map("ch1_subsector4", Vector2(1240, 330))
+	ch1.world._load_map("ch1_warehouse", Vector2(600, 265))
 	await get_tree().create_timer(0.2).timeout
-	assert(ch1.world.current_map_id == "ch1_subsector4", "Chapter1 must load ch1_subsector4!")
+	assert(ch1.world.current_map_id == "ch1_warehouse", "Chapter1 must load ch1_warehouse!")
 
 	var exit_trigger: Node = ch1.world.current_map.get_node_or_null("ExitTrigger")
 	assert(exit_trigger != null, "SubSector4 ExitTrigger must exist!")

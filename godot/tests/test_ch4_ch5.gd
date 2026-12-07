@@ -55,6 +55,17 @@ func _run() -> void:
 
 	var exit_ch4: Node = ch4.get_node_or_null("ExitTrigger")
 	assert(exit_ch4 != null, "Chapter 4 ExitTrigger must exist!")
+
+	# Verify exit is blocked before combining EVID-402 + EVID-403 -> EVID-COMB-401
+	exit_ch4.try_transition()
+	await get_tree().create_timer(0.15).timeout
+	assert(get_tree().current_scene == ch4, "Chapter 4 exit must be blocked until evidence is combined!")
+	await _advance_dialogue(UIManager.get_dialogue_box())
+
+	# Simulate combining EVID-402 + EVID-403 into EVID-COMB-401 via ItemCombiner/GameManager
+	GameManager.replace_combined_evidence("EVID-402", "EVID-403", "EVID-COMB-401")
+	assert(GameManager.has_flag("ch4_evidence_combined"), "ch4_evidence_combined must be set after combining EVID-402 + EVID-403!")
+
 	exit_ch4.try_transition()
 	await get_tree().create_timer(0.7).timeout
 

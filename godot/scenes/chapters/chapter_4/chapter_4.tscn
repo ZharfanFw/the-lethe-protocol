@@ -41,9 +41,13 @@ flag_to_set = "master_key_assembled"
 prompt_text = "[E] Cetak Master Override Key"
 memory_bonus = 4
 required_evidence = Array[String](["EVID-401", "EVID-402", "EVID-403"])
+show_world_item = true
+disappear_on_pickup = true
+world_item_offset = Vector2(0, -6)
+world_item_scale = 0.42
 
 [node name="ExitTrigger" parent="." unique_id=1311038293 instance=ExtResource("3_exit")]
 position = Vector2(320, 330)
 target_next_chapter = 5
-required_flags = Array[String](["master_key_assembled"])
+required_flags = Array[String](["master_key_assembled", "ch4_evidence_combined"])
 prompt_message = "[E] Keluar Menuju Lantai Operasional (Ch. 5)"

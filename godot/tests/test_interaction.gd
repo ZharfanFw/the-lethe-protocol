@@ -79,9 +79,12 @@ func _ready() -> void:
 		await get_tree().process_frame
 	print("Dialogue closed, player.can_move: ", player.can_move)
 
-	# 3. Test pickup Evidence103 with KEY_E
+	# 3. Move to Warehouse map and test pickup Evidence103 with KEY_E
+	world._load_map("ch1_warehouse", Vector2(56, 260))
+	await get_tree().create_timer(0.2).timeout
+	player = ch1.find_child("Player", true, false)
 	var evid103 = ch1.find_child("Evidence103", true, false)
-	assert(evid103 != null, "Evidence103 must exist in SubSector4!")
+	assert(evid103 != null, "Evidence103 must exist in SubSector4Warehouse!")
 	player.global_position = evid103.global_position
 	for i in range(10):
 		await get_tree().physics_frame

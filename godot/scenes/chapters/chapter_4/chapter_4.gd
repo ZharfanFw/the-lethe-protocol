@@ -37,29 +37,20 @@ func _build_room_props() -> void:
 	if ev_401:
 		ev_401.z_index = 5
 		_ensure_interact_reach(ev_401, 40.0)
-		if ResourceLoader.exists(QUANTUM_CONSOLE_TEX):
-			_attach_sprite_prop(ev_401, "KONSOL KUANTUM", QUANTUM_CONSOLE_TEX, 44.0)
-		else:
-			_attach_prop_visual(ev_401, "KONSOL KUANTUM", Vector2(40, 20), Color("#00f0ff"))
+		_attach_sprite_prop(ev_401, "KONSOL KUANTUM", "res://assets/items/EVID-401.png", 22.0)
 
 	var props_config := [
 		{
 			"node": "Evidence402",
 			"title": "BRANKAS DATA",
-			"size": Vector2(30, 20),
-			"accent": Color("#fbbf24")
+			"tex": "res://assets/items/EVID-402.png",
+			"px": 22.0
 		},
 		{
 			"node": "Evidence403",
 			"title": "PROYEKTOR 2068",
-			"size": Vector2(30, 20),
-			"accent": Color("#c084fc")
-		},
-		{
-			"node": "Evidence404",
-			"title": "SYNTH MASTER KEY",
-			"size": Vector2(34, 20),
-			"accent": Color("#38bdf8")
+			"tex": "res://assets/items/EVID-403.png",
+			"px": 22.0
 		}
 	]
 
@@ -69,7 +60,12 @@ func _build_room_props() -> void:
 			continue
 		target.z_index = 5
 		_ensure_interact_reach(target, 30.0)
-		_attach_prop_visual(target, str(cfg["title"]), cfg["size"], cfg["accent"])
+		_attach_sprite_prop(target, str(cfg["title"]), str(cfg["tex"]), float(cfg["px"]))
+
+	var ev_404 := get_node_or_null("Evidence404") as Node2D
+	if ev_404:
+		ev_404.z_index = 5
+		_ensure_interact_reach(ev_404, 30.0)
 
 	var exit_node := get_node_or_null("ExitTrigger") as Node2D
 	if exit_node:
@@ -195,6 +191,8 @@ func _on_evidence_collected(evidence_id: String) -> void:
 			GameManager.set_flag("chapter_4_completed", true)
 
 func _on_inventory_updated() -> void:
+	if GameManager.has_evidence("EVID-COMB-401"):
+		GameManager.set_flag("ch4_evidence_combined", true)
 	_check_synthesis_hint()
 
 func _check_synthesis_hint() -> void:
