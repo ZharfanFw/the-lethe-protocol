@@ -276,11 +276,32 @@ func _is_any_overlay_open() -> bool:
 	for t in scene.find_children("EndingTerminal", "Area2D", true, false):
 		if t.get("_open") == true:
 			return true
-	# Affine puzzle
-	for a in scene.find_children("AffinePuzzle", "Area2D", true, false):
-		if a.get("_open") == true:
-			return true
 	# Generic modal overlays (e.g. DialLockUI)
 	if is_modal_overlay_open():
 		return true
 	return false
+
+func create_keycap_prompt(parent: Node, offset: Vector2 = Vector2(-8, -36)) -> Label:
+	var prompt := Label.new()
+	prompt.text = "E"
+	prompt.position = offset
+	prompt.size = Vector2(16, 16)
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	prompt.add_theme_font_size_override("font_size", 9)
+	prompt.add_theme_color_override("font_color", Color("#00f0ff"))
+	prompt.add_theme_color_override("font_outline_color", Color(0.01, 0.04, 0.07, 0.95))
+	prompt.add_theme_constant_override("outline_size", 2)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.04, 0.12, 0.22, 0.92)
+	style.set_border_width_all(1)
+	style.border_color = Color("#00f0ff")
+	style.set_corner_radius_all(3)
+	style.shadow_color = Color(0.0, 0.94, 1.0, 0.35)
+	style.shadow_size = 2
+	prompt.add_theme_stylebox_override("normal", style)
+	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	prompt.visible = false
+	if parent:
+		parent.add_child(prompt)
+	return prompt

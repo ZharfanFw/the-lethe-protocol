@@ -3,12 +3,6 @@ extends Node
 const PLAYER_SCENE := preload("res://scenes/common/player.tscn")
 
 const MAPS := {
-	"outdoor": {
-		"scene": preload("res://scenes/maps/outdoor_city.tscn"),
-		"size": Vector2(1280, 960),
-		"zoom": Vector2(0.85, 0.85),
-		"follow": true,
-	},
 	"indoor": {
 		"scene": preload("res://scenes/maps/indoor_office.tscn"),
 		"size": Vector2(640, 340),
@@ -59,8 +53,8 @@ const MAPS := {
 	},
 }
 
-@export var start_map: String = "outdoor"
-@export var start_spawn: Vector2 = Vector2(952, 220)
+@export var start_map: String = "indoor"
+@export var start_spawn: Vector2 = Vector2(320, 260)
 
 @onready var map_root: Node2D = $MapRoot
 @onready var fade: ColorRect = $FadeLayer/Fade

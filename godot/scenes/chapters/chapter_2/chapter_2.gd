@@ -29,14 +29,6 @@ func _sync_stage_nodes() -> void:
 	elif map_id == "ch2_dock":
 		_on_van_loaded()
 
-func _reparent_children_to_map(source_group: Node2D, map_node: Node) -> void:
-	if not source_group or not is_instance_valid(source_group) or not map_node:
-		return
-	for child in source_group.get_children():
-		child.reparent(map_node, false)
-		if child is Node2D:
-			child.visible = true
-
 func _on_office_loaded() -> void:
 	var map_node: Node = world.get("current_map") if world else null
 	_reparent_children_to_map(office_nodes, map_node)

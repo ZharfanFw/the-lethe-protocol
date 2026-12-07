@@ -13,8 +13,6 @@ const SCENES := [
 	"res://scenes/chapters/chapter_5/chapter_5.tscn",
 	"res://scenes/endings/ending_1.tscn",
 	"res://scenes/endings/ending_4.tscn",
-	"res://scenes/common/combine_station.tscn",
-	"res://scenes/puzzle/affine_puzzle.tscn",
 ]
 
 func _ready() -> void:
