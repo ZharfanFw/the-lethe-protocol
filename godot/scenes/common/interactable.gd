@@ -81,6 +81,11 @@ func _on_body_entered(body: Node2D) -> void:
 	player_in_zone = true
 	if _prompt and not consumed:
 		_prompt.visible = true
+		_prompt.pivot_offset = _prompt.size * 0.5
+		_prompt.scale = Vector2(0.55, 1.38)
+		var tw := create_tween()
+		tw.tween_property(_prompt, "scale", Vector2(1.15, 0.86), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_prompt, "scale", Vector2.ONE, 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _on_body_exited(body: Node2D) -> void:
 	if not body.is_in_group("player"):
@@ -102,6 +107,10 @@ func interact() -> void:
 	if not _requirements_met():
 		UIManager.say(speaker_name, ["Aku belum punya cukup petunjuk untuk memeriksa ini."])
 		return
+
+	var player := get_tree().get_first_node_in_group("player")
+	if player and player.has_method("play_action_scan"):
+		player.play_action_scan(0.42)
 
 	if not evidence_id.is_empty():
 		GameManager.add_evidence(evidence_id)

@@ -72,7 +72,17 @@ func try_transition() -> void:
 		if not GameManager.has_flag(flag):
 			missing.append(flag)
 	if not missing.is_empty():
-		UIManager.say("Arthur Vance", ["Saya belum bisa meninggalkan area ini. Masih ada petunjuk kunci yang harus diselesaikan."])
+		var needs_combine := false
+		var missing_other := false
+		for flag in missing:
+			if flag.ends_with("_combined"):
+				needs_combine = true
+			else:
+				missing_other = true
+		if needs_combine and not missing_other:
+			UIManager.say("Arthur Vance", ["Aku belum bisa keluar dari area ini. Masih ada bukti kunci yang harus kugabungkan di Analisis Sintesis [C]."])
+		else:
+			UIManager.say("Arthur Vance", ["Saya belum bisa meninggalkan area ini. Masih ada petunjuk kunci yang harus diselesaikan."])
 		return
 
 	transitioning = true

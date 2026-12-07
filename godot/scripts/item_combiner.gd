@@ -268,12 +268,25 @@ func _update_hp_ui(animate := true) -> void:
 
 func _toggle_item_slot(item_idx: int) -> void:
 	if is_game_over: return
+	var target_icon: TextureRect = null
 	if slot_a_idx == item_idx: slot_a_idx = -1
 	elif slot_b_idx == item_idx: slot_b_idx = -1
-	elif slot_a_idx == -1: slot_a_idx = item_idx
-	elif slot_b_idx == -1: slot_b_idx = item_idx
-	else: slot_b_idx = item_idx
+	elif slot_a_idx == -1:
+		slot_a_idx = item_idx
+		target_icon = icon_a
+	elif slot_b_idx == -1:
+		slot_b_idx = item_idx
+		target_icon = icon_b
+	else:
+		slot_b_idx = item_idx
+		target_icon = icon_b
 	_refresh_ui()
+	if target_icon:
+		target_icon.pivot_offset = target_icon.size * 0.5
+		target_icon.scale = Vector2(1.22, 0.78)
+		var tw := create_tween()
+		tw.tween_property(target_icon, "scale", Vector2(0.92, 1.08), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(target_icon, "scale", Vector2.ONE, 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _refresh_ui() -> void:
 	if inventory.is_empty():
@@ -399,6 +412,12 @@ func _on_combine_pressed() -> void:
 	_sync_inventory_from_game_manager()
 	mystery_lbl.visible = false
 	icon_result.texture = new_item.get("icon", default_icon)
+	# Anticipation + Follow Through overshoot on newly synthesized evidence icon
+	icon_result.pivot_offset = icon_result.size * 0.5
+	icon_result.scale = Vector2(0.25, 0.25)
+	var res_tw := create_tween()
+	res_tw.tween_property(icon_result, "scale", Vector2(1.15, 0.88), 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	res_tw.tween_property(icon_result, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	result_slot.self_modulate = C_GREEN
 	for b in [beam_left, beam_right, beam_down]: b.color = C_GREEN
 	status_text.text = "[color=#00ff88][SINTESIS BERHASIL!] %s[/color]\n[color=#e8fcff]%s[/color]" % [new_item["name"], str(new_item.get("desc", ""))]

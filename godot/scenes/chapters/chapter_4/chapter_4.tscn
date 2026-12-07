@@ -18,20 +18,20 @@ start_spawn = Vector2(312, 245)
 position = Vector2(312, 98)
 evidence_id = "EVID-401"
 prompt_text = "[E] Bobol Konsol Kuantum Graves"
-memory_bonus = 2
+memory_bonus = 1
 
 [node name="Evidence402" parent="." unique_id=926184538 instance=ExtResource("4_interactable")]
 position = Vector2(74, 125)
 evidence_id = "EVID-402"
 prompt_text = "[E] Buka Brankas Data Keuangan"
-memory_bonus = 2
+memory_bonus = 1
 required_evidence = Array[String](["EVID-401"])
 
 [node name="Evidence403" parent="." unique_id=1776375200 instance=ExtResource("4_interactable")]
 position = Vector2(557, 168)
 evidence_id = "EVID-403"
 prompt_text = "[E] Putar Proyektor Satelit 2068"
-memory_bonus = 2
+memory_bonus = 1
 required_evidence = Array[String](["EVID-401"])
 
 [node name="Evidence404" parent="." unique_id=163879999 instance=ExtResource("4_interactable")]
@@ -39,7 +39,7 @@ position = Vector2(545, 255)
 evidence_id = "EVID-404"
 flag_to_set = "master_key_assembled"
 prompt_text = "[E] Cetak Master Override Key"
-memory_bonus = 4
+memory_bonus = 2
 required_evidence = Array[String](["EVID-401", "EVID-402", "EVID-403"])
 show_world_item = true
 disappear_on_pickup = true

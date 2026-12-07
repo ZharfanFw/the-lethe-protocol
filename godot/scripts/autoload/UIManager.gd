@@ -9,6 +9,9 @@ const CUTSCENE_PLAYER_PATH := "res://scenes/cutscenes/cutscene_player.tscn"
 var _cutscene_overlay: CanvasLayer = null
 var _travel_curtain_layer: CanvasLayer = null
 var _travel_curtain_rect: ColorRect = null
+var _glitch_rect: ColorRect = null
+var _glitch_mat: ShaderMaterial = null
+var _glitch_tween: Tween = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -16,6 +19,54 @@ func _ready() -> void:
 		fade_rect.modulate.a = 0.0
 	if hud_panel:
 		hud_panel.hide()
+	_setup_memory_glitch_overlay()
+	if GameManager and GameManager.has_signal("memory_flashback") and not GameManager.memory_flashback.is_connected(_on_memory_flashback):
+		GameManager.memory_flashback.connect(_on_memory_flashback)
+
+func _setup_memory_glitch_overlay() -> void:
+	if _glitch_rect != null:
+		return
+	var shader_path := "res://assets/shaders/memory_glitch.gdshader"
+	if not ResourceLoader.exists(shader_path):
+		return
+	var shader := load(shader_path) as Shader
+	if shader == null:
+		return
+	_glitch_mat = ShaderMaterial.new()
+	_glitch_mat.shader = shader
+	_glitch_mat.set_shader_parameter("glitch_strength", 0.0)
+	_glitch_rect = ColorRect.new()
+	_glitch_rect.name = "MemoryGlitchOverlay"
+	_glitch_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_glitch_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_glitch_rect.material = _glitch_mat
+	_glitch_rect.visible = false
+	add_child(_glitch_rect)
+
+func _on_memory_flashback(amount: int) -> void:
+	var intensity := clampf(0.45 + float(amount) * 0.04, 0.5, 0.95)
+	trigger_memory_glitch(intensity, 0.55)
+
+func trigger_memory_glitch(intensity: float = 0.8, duration: float = 0.55) -> void:
+	if _glitch_rect == null or _glitch_mat == null or not is_inside_tree():
+		return
+	if _glitch_tween and _glitch_tween.is_valid():
+		_glitch_tween.kill()
+	_glitch_rect.visible = true
+	_glitch_mat.set_shader_parameter("glitch_strength", intensity)
+	_glitch_tween = create_tween()
+	_glitch_tween.tween_method(
+		func(val: float) -> void:
+			if _glitch_mat:
+				_glitch_mat.set_shader_parameter("glitch_strength", val),
+		intensity,
+		0.0,
+		duration
+	).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	_glitch_tween.tween_callback(func() -> void:
+		if _glitch_rect:
+			_glitch_rect.visible = false
+	)
 
 func show_hud(_show: bool) -> void:
 	if hud_panel:

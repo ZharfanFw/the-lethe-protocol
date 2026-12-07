@@ -122,7 +122,7 @@ position = Vector2(165, 266)
 evidence_id = "EVID-103"
 flag_to_set = "evid_103_collected"
 prompt_text = "E"
-memory_bonus = 2
+memory_bonus = 1
 show_world_item = true
 disappear_on_pickup = true
 world_item_offset = Vector2(0, -44)
@@ -133,7 +133,7 @@ position = Vector2(330, 198)
 evidence_id = "EVID-104"
 flag_to_set = "evid_104_collected"
 prompt_text = "E"
-memory_bonus = 2
+memory_bonus = 1
 show_world_item = false
 disappear_on_pickup = false
 
@@ -142,7 +142,7 @@ position = Vector2(465, 318)
 evidence_id = "EVID-105"
 flag_to_set = "evid_105_collected"
 prompt_text = "E"
-memory_bonus = 2
+memory_bonus = 1
 show_world_item = true
 disappear_on_pickup = true
 world_item_offset = Vector2(20, -36)
@@ -162,7 +162,7 @@ shape = SubResource("RectangleShape2D_door")
 [node name="ExitTrigger" parent="." instance=ExtResource("2_exit")]
 position = Vector2(640, 262)
 target_next_chapter = 2
-required_flags = Array[String](["miller_interrogated", "evid_103_collected", "evid_104_collected", "evid_105_collected"])
+required_flags = Array[String](["miller_interrogated", "evid_103_collected", "evid_104_collected", "evid_105_collected", "ch1_core_combined"])
 prompt_message = "E"
 cutscene_id = "chapter_1"
 

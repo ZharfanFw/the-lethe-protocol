@@ -51,6 +51,34 @@ func _run() -> void:
 	exit_trigger.set("player_in_zone", true)
 	exit_trigger.try_transition()
 	await get_tree().create_timer(0.25).timeout
+	assert(get_tree().current_scene == ch2, "ExitTrigger must block Chapter 2 exit until EVID-203 + EVID-204 are combined!")
+	await _advance_dialogue(UIManager.get_dialogue_box())
+
+	# Synthesize core Ch.2 evidence EVID-203 + EVID-204 -> EVID-COMB-202 before leaving Chapter 2
+	var comb2: Node = ch2.world.get_node_or_null("ItemCombiner")
+	assert(comb2 != null, "ItemCombiner must exist in Chapter2 World!")
+	comb2._sync_inventory_from_game_manager()
+	var idx_203 := -1
+	var idx_204 := -1
+	for i in range(comb2.inventory.size()):
+		var cid := str(comb2.inventory[i].get("id", ""))
+		if cid == "EVID-203":
+			idx_203 = i
+		elif cid == "EVID-204":
+			idx_204 = i
+	assert(idx_203 != -1 and idx_204 != -1, "EVID-203 and EVID-204 must both be in ItemCombiner!")
+	comb2.idx = idx_203
+	comb2._refresh_ui()
+	assert(comb2.status_text.text.contains("12-09-4"), "ItemCombiner highlight must show clue_link for EVID-203!")
+	comb2._toggle_item_slot(idx_203)
+	comb2._toggle_item_slot(idx_204)
+	comb2._on_combine_pressed()
+	assert(GameManager.has_evidence("EVID-COMB-202"), "EVID-COMB-202 must be crafted!")
+	assert(GameManager.has_flag("ch2_core_combined"), "ch2_core_combined must be set after crafting EVID-COMB-202!")
+	assert(comb2.status_text.text.contains("1-2-0-9-4"), "EVID-COMB-202 synthesis result must reveal 1-2-0-9-4!")
+
+	exit_trigger.try_transition()
+	await get_tree().create_timer(0.25).timeout
 	await _advance_dialogue(UIManager.get_dialogue_box())
 
 	await get_tree().create_timer(0.6).timeout
@@ -61,39 +89,8 @@ func _run() -> void:
 	assert(str(ch3.world.current_map_id) == "ch3_sector0", "Chapter 3 must start in ch3_sector0!")
 	assert(ch3.world.current_map != null and ch3.world.current_map.name == "Ch3Sector0", "Chapter 3 map node must be Ch3Sector0!")
 
+	await get_tree().create_timer(0.35).timeout
 	await _advance_dialogue(UIManager.get_dialogue_box())
-
-	# 1. Interacting with Locker 884-B BEFORE combining EVID-203 + EVID-204 must prompt synthesis hint instead of opening DialLockUI
-	var locker: Node = ch3.world.current_map.get_node_or_null("Locker884BTrigger")
-	assert(locker != null, "Locker884BTrigger must exist in Ch3Sector0!")
-	locker.set("player_in_zone", true)
-	locker.interact()
-	await get_tree().create_timer(0.1).timeout
-	assert(not UIManager.is_modal_overlay_open(), "DialLockUI must stay locked before combining EVID-203 + EVID-204!")
-	var block_dlg: Node = UIManager.get_dialogue_box()
-	assert(block_dlg != null and block_dlg.is_active, "Locker must prompt synthesis hint when EVID-COMB-202 is missing!")
-	await _advance_dialogue(block_dlg)
-
-	# 2. Synthesize EVID-203 + EVID-204 in ItemCombiner -> reveals 1-2-0-9-4
-	var comb: Node = ch3.world.get_node_or_null("ItemCombiner")
-	assert(comb != null, "ItemCombiner must exist in Chapter3 World!")
-	comb._sync_inventory_from_game_manager()
-	var idx_203 := -1
-	var idx_204 := -1
-	for i in range(comb.inventory.size()):
-		if str(comb.inventory[i].get("id", "")) == "EVID-203":
-			idx_203 = i
-		elif str(comb.inventory[i].get("id", "")) == "EVID-204":
-			idx_204 = i
-	assert(idx_203 != -1 and idx_204 != -1, "EVID-203 and EVID-204 must both be in ItemCombiner!")
-	comb.idx = idx_203
-	comb._refresh_ui()
-	assert(comb.status_text.text.contains("12-09-4"), "ItemCombiner highlight must show clue_link for EVID-203!")
-	comb._toggle_item_slot(idx_203)
-	comb._toggle_item_slot(idx_204)
-	comb._on_combine_pressed()
-	assert(GameManager.has_evidence("EVID-COMB-202"), "EVID-COMB-202 must be crafted!")
-	assert(comb.status_text.text.contains("1-2-0-9-4"), "EVID-COMB-202 synthesis result must reveal 1-2-0-9-4!")
 
 	var nb: Node = ch3.world.get_node_or_null("DetectiveNotebook")
 	assert(nb != null, "DetectiveNotebook must exist!")
@@ -104,7 +101,10 @@ func _run() -> void:
 			found_code_note = true
 	assert(found_code_note, "Notebook Catatan tab DEDUKSI-202 must display 1-2-0-9-4 clue!")
 
-	# 3. Now Locker 884-B opens DialLockUI cleanly
+	# Locker 884-B opens DialLockUI cleanly now that EVID-COMB-202 was synthesized in Chapter 2
+	var locker: Node = ch3.world.current_map.get_node_or_null("Locker884BTrigger")
+	assert(locker != null, "Locker884BTrigger must exist in Ch3Sector0!")
+	locker.set("player_in_zone", true)
 	locker.interact()
 	await get_tree().create_timer(0.1).timeout
 	assert(UIManager.is_modal_overlay_open(), "DialLockUI must open once EVID-COMB-202 is crafted!")
@@ -153,6 +153,63 @@ func _run() -> void:
 	await _advance_dialogue(ch3_dlg)
 	assert(GameManager.has_flag("garrick_shaw_spared") and GameManager.has_flag("garrick_shaw_saved"), "Garrick moral resolution flags must be set!")
 	assert(GameManager.has_evidence("EVID-303"), "EVID-303 must be awarded!")
+
+	# Verify Chapter 3 ExitTrigger blocks before chained core synthesis (301+302 -> COMB-301, then COMB-301+303 -> COMB-302)
+	var exit_ch3: Node = ch3.world.current_map.get_node_or_null("ExitTrigger")
+	assert(exit_ch3 != null, "Chapter 3 ExitTrigger must exist in Undercity!")
+	exit_ch3.set("player_in_zone", true)
+	exit_ch3.try_transition()
+	await get_tree().create_timer(0.2).timeout
+	assert(get_tree().current_scene == ch3, "ExitTrigger must block Chapter 3 exit until Blueprint Master Override Key is synthesized!")
+	assert(not GameManager.has_flag("chapter_3_completed"), "chapter_3_completed must remain false while blocked!")
+	await _advance_dialogue(UIManager.get_dialogue_box())
+
+	var comb3: Node = ch3.world.get_node_or_null("ItemCombiner")
+	assert(comb3 != null, "ItemCombiner must exist in Chapter3 World!")
+	# Step A: EVID-301 + EVID-302 -> EVID-COMB-301
+	comb3._sync_inventory_from_game_manager()
+	var idx_301 := -1
+	var idx_302 := -1
+	for i in range(comb3.inventory.size()):
+		var cid := str(comb3.inventory[i].get("id", ""))
+		if cid == "EVID-301":
+			idx_301 = i
+		elif cid == "EVID-302":
+			idx_302 = i
+	assert(idx_301 != -1 and idx_302 != -1, "EVID-301 and EVID-302 must be in ItemCombiner!")
+	comb3._toggle_item_slot(idx_301)
+	comb3._toggle_item_slot(idx_302)
+	comb3._on_combine_pressed()
+	assert(GameManager.has_evidence("EVID-COMB-301"), "EVID-COMB-301 must be crafted!")
+	assert(not GameManager.has_flag("ch3_core_combined"), "ch3_core_combined must wait until step 2 (EVID-COMB-302)!")
+
+	# Still blocked after only step A
+	exit_ch3.try_transition()
+	await get_tree().create_timer(0.2).timeout
+	assert(get_tree().current_scene == ch3, "ExitTrigger must still block Chapter 3 after only step 1 synthesis!")
+	await _advance_dialogue(UIManager.get_dialogue_box())
+
+	# Step B: EVID-COMB-301 + EVID-303 -> EVID-COMB-302
+	comb3._sync_inventory_from_game_manager()
+	var idx_c301 := -1
+	var idx_303 := -1
+	for i in range(comb3.inventory.size()):
+		var cid := str(comb3.inventory[i].get("id", ""))
+		if cid == "EVID-COMB-301":
+			idx_c301 = i
+		elif cid == "EVID-303":
+			idx_303 = i
+	assert(idx_c301 != -1 and idx_303 != -1, "EVID-COMB-301 and EVID-303 must be in ItemCombiner!")
+	comb3._toggle_item_slot(idx_c301)
+	comb3._toggle_item_slot(idx_303)
+	comb3._on_combine_pressed()
+	assert(GameManager.has_evidence("EVID-COMB-302"), "EVID-COMB-302 must be crafted!")
+	assert(GameManager.has_flag("ch3_core_combined"), "ch3_core_combined must be set after crafting EVID-COMB-302!")
+
+	exit_ch3.try_transition()
+	await get_tree().create_timer(0.7).timeout
+	assert(GameManager.has_flag("chapter_3_completed"), "chapter_3_completed must be set after Ch3 core synthesis!")
+	assert(GameManager.current_chapter == 4, "Current chapter must advance to 4!")
 
 	SaveManager.delete_save(3)
 	print("--- TEST CH2 -> CH3 FULL FLOW PASS ---")

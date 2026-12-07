@@ -34,6 +34,7 @@ func _trigger_waking_dialogue() -> void:
 		_waking_triggered = true
 		GameManager.set_flag("ch1_waking_done", true)
 		await get_tree().create_timer(0.4).timeout
+		UIManager.trigger_memory_glitch(0.85, 0.65)
 		var entry := GameManager.get_interactable_dialogue("CH1_WAKING")
 		if not entry.is_empty():
 			var note_id: String = str(entry.get("note", ""))

@@ -151,16 +151,16 @@ Ada **25 file** di `godot/assets/cutscenes/` dengan total ukuran **53 MB** (~1.7
 
 ## BAGIAN E — TEKNIK ANIMASI (Action Animation & 5 Prinsip)
 
-**Status saat ini:** `idle_*` dan `walk_*` sudah berjalan. `scan` sudah ada di `player_sprite_frames.tres`, namun belum dipanggil.
+**Status saat ini:** `idle_*`, `walk_*`, `scan` (action), dan **5 prinsip animasi** sudah diimplementasikan dan diverifikasi.
 
-- [ ] **E.1 Aktifkan Action Animation (`scan`):**
-  - *Cara pengerjaan:* Di [player.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scripts/player.gd), tambahkan fungsi `play_action_scan(duration := 0.4)` yang memutar animasi `"scan"` pada `AnimatedSprite2D`, lalu kembali ke `idle_*` setelah selesai. Panggil fungsi ini saat pemain menekan `[E]` pada objek bukti/terminal.
-- [ ] **E.2 Terapkan & Catat 5 Prinsip Animasi:**
+- [x] **E.1 Aktifkan Action Animation (`scan`):**
+  - Diimplementasikan `play_action_scan()` di [player.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scripts/player.gd) dan dipanggil otomatis dari [interactable.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scenes/common/interactable.gd) saat pemain menekan `[E]`.
+- [x] **E.2 Terapkan & Catat 5 Prinsip Animasi:**
   - [x] **Timing:** Durasi transisi UI (`0.2s–0.32s`) dan FPS animasi jalan karakter.
-  - [x] **Ease In Ease Out:** `Tween.TRANS_CUBIC` / `Tween.EASE_OUT` / `EASE_IN` di `detective_notebook.gd` dan `item_combiner.gd`.
-  - [ ] **Squash and Stretch:** Tambahkan tween skala singkat (`Vector2(1.15, 0.85)` → `Vector2(1, 1)`) pada keycap `[E]` saat muncul atau pada sprite karakter saat mulai bergerak/berhenti.
-  - [ ] **Anticipation:** Pada animasi `ItemCombiner` / `DetectiveNotebook` atau saat player memulai `scan`, beri gerak awalan kecil berlawanan arah sebelum aksi utama.
-  - [ ] **Follow Through:** Tambahkan ayunan lanjutan (*overshoot* `TRANS_BACK`) pada ikon hasil sintesis saat muncul di `ItemCombiner` dan animasi memantul halus pada indikator panah dialog.
+  - [x] **Ease In Ease Out:** `Tween.TRANS_CUBIC` / `Tween.EASE_OUT` / `EASE_IN` di `detective_notebook.gd`, `item_combiner.gd`, dan `player.gd`.
+  - [x] **Squash and Stretch:** Tween skala elastis pada keycap `[E]` ([interactable.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scenes/common/interactable.gd)), karakter saat mulai/berhenti bergerak ([player.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scripts/player.gd)), dan slot item ([item_combiner.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scripts/item_combiner.gd)).
+  - [x] **Anticipation:** Gerak *squash* singkat sebelum animasi `scan` di [player.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scripts/player.gd) dan animasi persiapan ikon hasil di [item_combiner.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scripts/item_combiner.gd).
+  - [x] **Follow Through:** Overshoot `Tween.TRANS_BACK` pada ikon hasil sintesis ([item_combiner.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scripts/item_combiner.gd)), prompt `[E]`, dan animasi panah dialog.
 
 ---
 

@@ -159,7 +159,7 @@ func _on_locker_unlocked() -> void:
 	GameManager.set_flag("sektor0_drawer_unlocked", true)
 	GameManager.add_evidence("EVID-301")
 	GameManager.add_evidence("EVID-302")
-	GameManager.add_memory(5)
+	GameManager.add_memory(2)
 	GameManager.unlock_note("sektor_0_laci")
 	GameManager.unlock_note("undercity_shaw")
 

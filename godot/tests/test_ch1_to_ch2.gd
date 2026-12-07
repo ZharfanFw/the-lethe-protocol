@@ -38,11 +38,40 @@ func _run() -> void:
 		dlg._show_next_line()
 		await get_tree().create_timer(0.05).timeout
 
-	# Complete Chapter 1 exit requirements and cross the Dock gate
+	# Collecting clues alone must still block exit until core synthesis (EVID-102 + EVID-104 -> EVID-COMB-102)
 	GameManager.set_flag("miller_interrogated", true)
 	GameManager.set_flag("evid_103_collected", true)
 	GameManager.set_flag("evid_104_collected", true)
 	GameManager.set_flag("evid_105_collected", true)
+	GameManager.add_evidence("EVID-102")
+	GameManager.add_evidence("EVID-104")
+
+	exit_trigger.try_transition()
+	await get_tree().create_timer(0.2).timeout
+	assert(not GameManager.has_flag("chapter_1_completed"), "ExitTrigger must block Chapter 1 exit until EVID-102 + EVID-104 are combined!")
+	assert(GameManager.current_chapter == 1, "Chapter must remain 1 while core synthesis is incomplete!")
+	dlg = UIManager.get_dialogue_box()
+	while dlg and dlg.is_active:
+		dlg._show_next_line()
+		await get_tree().create_timer(0.05).timeout
+
+	var comb1: Node = ch1.world.get_node_or_null("ItemCombiner")
+	assert(comb1 != null, "ItemCombiner must exist in Chapter1 World!")
+	comb1._sync_inventory_from_game_manager()
+	var idx_102 := -1
+	var idx_104 := -1
+	for i in range(comb1.inventory.size()):
+		var cid := str(comb1.inventory[i].get("id", ""))
+		if cid == "EVID-102":
+			idx_102 = i
+		elif cid == "EVID-104":
+			idx_104 = i
+	assert(idx_102 != -1 and idx_104 != -1, "EVID-102 and EVID-104 must both be in Chapter 1 ItemCombiner!")
+	comb1._toggle_item_slot(idx_102)
+	comb1._toggle_item_slot(idx_104)
+	comb1._on_combine_pressed()
+	assert(GameManager.has_evidence("EVID-COMB-102"), "EVID-COMB-102 must be crafted!")
+	assert(GameManager.has_flag("ch1_core_combined"), "ch1_core_combined must be set after combining EVID-102 + EVID-104!")
 
 	exit_trigger.try_transition()
 	await get_tree().create_timer(0.7).timeout

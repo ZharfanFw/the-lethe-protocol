@@ -31,7 +31,7 @@ position = Vector2(336, 250)
 evidence_id = "EVID-304"
 flag_to_set = "evid_304_collected"
 prompt_text = "[E] Periksa Puntung Kretek"
-memory_bonus = 5
+memory_bonus = 2
 show_world_item = true
 disappear_on_pickup = true
 world_item_offset = Vector2(0, -4)
@@ -40,5 +40,5 @@ world_item_scale = 0.4
 [node name="ExitTrigger" parent="UndercityNodes" instance=ExtResource("3_exit")]
 position = Vector2(577, 286)
 target_next_chapter = 4
-required_flags = Array[String](["garrick_shaw_saved"])
+required_flags = Array[String](["garrick_shaw_saved", "ch3_core_combined"])
 prompt_message = "[E] Menuju Lantai 80"

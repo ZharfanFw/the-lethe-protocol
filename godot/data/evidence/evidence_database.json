@@ -118,17 +118,17 @@
 		"DEDUKSI-101": {
 			"name": "Sparrow adalah Colin Ward",
 			"requires": ["EVID-102", "EVID-104"],
-			"memory_bonus": 8
+			"memory_bonus": 4
 		},
 		"DEDUKSI-102": {
 			"name": "Jejak Rute Dok Bawah",
 			"requires": ["EVID-103", "EVID-105"],
-			"memory_bonus": 3
+			"memory_bonus": 14
 		},
 		"DEDUKSI-201": {
 			"name": "Protokol Jayabaya Rancangan Arthur",
 			"requires": ["EVID-COMB-102", "EVID-201"],
-			"memory_bonus": 10
+			"memory_bonus": 18
 		},
 		"DEDUKSI-202": {
 			"name": "Brankas Rahasia Sektor 0 (Sandi: 1-2-0-9-4)",
@@ -139,17 +139,17 @@
 		"DEDUKSI-301": {
 			"name": "Struktur Ukiran Edward",
 			"requires": ["EVID-301", "EVID-302"],
-			"memory_bonus": 8
+			"memory_bonus": 4
 		},
 		"DEDUKSI-302": {
 			"name": "Blueprint Perakitan Master Key",
 			"requires": ["EVID-COMB-301", "EVID-303"],
-			"memory_bonus": 10
+			"memory_bonus": 5
 		},
 		"DEDUKSI-401": {
 			"name": "Graves Membunuh Edward",
 			"requires": ["EVID-402", "EVID-403"],
-			"memory_bonus": 10
+			"memory_bonus": 5
 		}
 	}
 }

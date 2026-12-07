@@ -31,7 +31,7 @@ quest_missing_req_lines = Array[String](["Dini hari tadi, Deep Vault ditembus se
 position = Vector2(320, 152)
 evidence_id = "EVID-201"
 prompt_text = "[E] Periksa Terminal Kuantum"
-memory_bonus = 2
+memory_bonus = 1
 lines = Array[String](["Log Vance-Cipher Rev3. Algoritma celah 40ms berbasis fonetik Nusantara.", "Ini gayaku sendiri. Tidak mungkin orang lain yang menulis ini."])
 
 [node name="VanNodes" type="Node2D" parent="."]
@@ -43,7 +43,7 @@ position = Vector2(364, 44)
 evidence_id = "EVID-204"
 flag_to_set = "evid_204_collected"
 prompt_text = "[E] Periksa Kaca Van"
-memory_bonus = 2
+memory_bonus = 1
 required_evidence = Array[String](["EVID-203"])
 lines = Array[String](["Goresan darah di kaca: SEKTOR 0 // LACI 884-B.", "Colin meninggalkan petunjuk terakhirnya."])
 
@@ -52,7 +52,7 @@ position = Vector2(234, 84)
 evidence_id = "EVID-205"
 flag_to_set = "evid_205_collected"
 prompt_text = "[E] Periksa Kerah Tahanan Colin"
-memory_bonus = 2
+memory_bonus = 1
 required_evidence = Array[String](["EVID-203"])
 
 [node name="NPCPrescott" parent="VanNodes" instance=ExtResource("6_prescott")]
@@ -64,7 +64,7 @@ dialogue_lines = Array[String](["Tim forensik akan mengamankan van ini. Ayo berg
 [node name="ExitTrigger" parent="VanNodes" instance=ExtResource("3_exit")]
 position = Vector2(320, 316)
 target_next_chapter = 3
-required_flags = Array[String](["colin_sparrow_met", "evid_204_collected", "evid_205_collected", "ch3_alibi_cleared"])
+required_flags = Array[String](["colin_sparrow_met", "evid_204_collected", "evid_205_collected", "ch3_alibi_cleared", "ch2_core_combined"])
 prompt_message = "[E] Menuju Sektor 0"
 skip_cutscene = true
 travel_lines = Array[String](["Dengan petunjuk terakhir Colin di saku mantelku, aku melangkah keluar dari van taktis menuju Arsip Sektor 0."])

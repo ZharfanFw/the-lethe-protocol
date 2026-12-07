@@ -11,6 +11,9 @@ extends CharacterBody2D
 
 var last_direction: Vector2 = Vector2.DOWN
 var can_move: bool = true
+var _is_performing_action: bool = false
+var _was_moving: bool = false
+var _scale_tween: Tween
 
 func _ready() -> void:
 	add_to_group("player")
@@ -89,6 +92,10 @@ func _connect_ui_signals(scene_node: Node) -> void:
 			nb.notebook_closed.connect(_on_dialogue_ended)
 
 func _physics_process(_delta: float) -> void:
+	if _is_performing_action:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
 	if not can_move:
 		velocity = Vector2.ZERO
 		_play_idle_animation()
@@ -110,9 +117,15 @@ func _physics_process(_delta: float) -> void:
 	if input_vector != Vector2.ZERO:
 		input_vector = input_vector.normalized()
 		velocity = input_vector * speed
+		if not _was_moving:
+			_was_moving = true
+			_play_squash_stretch(Vector2(1.1, 0.9))
 		_play_walk_animation(input_vector)
 	else:
 		velocity = Vector2.ZERO
+		if _was_moving:
+			_was_moving = false
+			_play_squash_stretch(Vector2(0.92, 1.08))
 		_play_idle_animation()
 	
 	move_and_slide()
@@ -170,7 +183,61 @@ func _safe_play(anim_name: String) -> void:
 
 func _on_dialogue_started() -> void:
 	can_move = false
+	_is_performing_action = false
 	_play_idle_animation()
+
+func play_action_scan(duration: float = 0.42) -> void:
+	if not animated_sprite or not is_inside_tree():
+		return
+	# Keep current directional idle_* sprite (zero pixel-shift or facing flicker),
+	# and play Anticipation + Squash & Stretch + Holographic Scanner Ring/Beam.
+	if _scale_tween and _scale_tween.is_valid():
+		_scale_tween.kill()
+	_scale_tween = create_tween()
+	_scale_tween.tween_property(animated_sprite, "scale", Vector2(sprite_scale.x * 1.12, sprite_scale.y * 0.88), 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_scale_tween.tween_property(animated_sprite, "scale", Vector2(sprite_scale.x * 0.94, sprite_scale.y * 1.07), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_scale_tween.tween_property(animated_sprite, "scale", sprite_scale, 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_spawn_holo_scan_effect(duration)
+
+func _spawn_holo_scan_effect(duration: float) -> void:
+	var dir := last_direction if last_direction != Vector2.ZERO else Vector2.DOWN
+	var fx := Node2D.new()
+	fx.z_index = 12
+	fx.position = dir * 12.0 + Vector2(0, 6)
+	add_child(fx)
+
+	var ring := Line2D.new()
+	ring.width = 1.8
+	ring.default_color = Color(0.0, 0.94, 1.0, 0.9)
+	ring.closed = true
+	var pts := PackedVector2Array()
+	for i in range(16):
+		var a := float(i) * TAU / 16.0
+		pts.append(Vector2(cos(a), sin(a)) * 8.0)
+	ring.points = pts
+	fx.add_child(ring)
+
+	var beam := Line2D.new()
+	beam.width = 2.0
+	beam.default_color = Color(0.25, 1.0, 0.75, 0.85)
+	beam.points = PackedVector2Array([Vector2.ZERO, dir * 18.0])
+	fx.add_child(beam)
+
+	fx.scale = Vector2(0.3, 0.3)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(fx, "scale", Vector2(1.45, 1.45), duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(fx, "modulate:a", 0.0, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(fx.queue_free)
+
+func _play_squash_stretch(mult: Vector2) -> void:
+	if not animated_sprite or not is_inside_tree():
+		return
+	if _scale_tween and _scale_tween.is_valid():
+		_scale_tween.kill()
+	animated_sprite.scale = Vector2(sprite_scale.x * mult.x, sprite_scale.y * mult.y)
+	_scale_tween = create_tween()
+	_scale_tween.tween_property(animated_sprite, "scale", sprite_scale, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _on_dialogue_ended() -> void:
 	if _blocking_ui_visible():

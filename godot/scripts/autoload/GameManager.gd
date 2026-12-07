@@ -1,6 +1,7 @@
 extends Node
 
 signal memory_changed(new_value: int)
+signal memory_flashback(amount: int)
 signal suspicion_changed(new_value: int)
 signal inventory_updated()
 signal deduction_unlocked(deduction_id: String)
@@ -301,6 +302,15 @@ func replace_evidence(remove_ids: Array, new_id: String) -> void:
 			collected_evidence.remove_at(idx)
 	if not collected_evidence.has(new_id):
 		collected_evidence.insert(0, new_id)
+	match new_id:
+		"EVID-COMB-102":
+			set_flag("ch1_core_combined", true)
+		"EVID-COMB-202":
+			set_flag("ch2_core_combined", true)
+		"EVID-COMB-302":
+			set_flag("ch3_core_combined", true)
+		"EVID-COMB-401":
+			set_flag("ch4_evidence_combined", true)
 	inventory_updated.emit()
 
 func get_evidence_display_dict(ev_id: String) -> Dictionary:
@@ -376,6 +386,8 @@ func add_suspicion(amount: int) -> void:
 
 func add_memory(amount: int) -> void:
 	memory_meter += amount
+	if amount > 0:
+		memory_flashback.emit(amount)
 
 func chapter_title(chapter_number: int = -1) -> String:
 	var chapter: int = current_chapter if chapter_number < 0 else chapter_number

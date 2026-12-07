@@ -63,7 +63,7 @@ func _run() -> void:
 	await _advance_dialogue(UIManager.get_dialogue_box())
 
 	# Simulate combining EVID-402 + EVID-403 into EVID-COMB-401 via ItemCombiner/GameManager
-	GameManager.replace_combined_evidence("EVID-402", "EVID-403", "EVID-COMB-401")
+	GameManager.replace_evidence(["EVID-402", "EVID-403"], "EVID-COMB-401")
 	assert(GameManager.has_flag("ch4_evidence_combined"), "ch4_evidence_combined must be set after combining EVID-402 + EVID-403!")
 
 	exit_ch4.try_transition()
