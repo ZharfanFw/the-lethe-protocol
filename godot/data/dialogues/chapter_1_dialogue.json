@@ -41,7 +41,7 @@
                                 },
                                 {
                                     "name": "Detective Miles Prescott",
-                                    "text": "Dan yang paling berbahaya: rekaman suara organik membangkitkan resonansi memori lama warga sebelum restrukturisasi Tabula Rasa."
+                                    "text": "Dan yang paling berbahaya: rekaman suara organik membangkitkan resonansi memori lama warga sebelum restrukturisasi Tabula Rasa—program penghapusan ingatan massal milik rezim."
                                 }
                             ]
                         },
@@ -66,7 +66,7 @@
             "lines": [
                 "Kepalaku berdenyut hebat... Nafasku tersengal. Kilatan rumah panggung kayu, serbuan pasukan, dan senandung kidung ayah... Kenapa mimpi masa kecil itu terasa begitu nyata?",
                 "HUD di korneaku berkedip merah mencatat lonjakan detak jantung. Aku harus menenangkan diri dan memeriksa catatan sebelum melangkah keluar.",
-                "[color=#00f0ff]Tekan TAB untuk membuka Buku Catatan Detektif (Identitas, Catatan, dan Arsip Bukti).[/color]",
+                "[color=#00f0ff]Tekan TAB untuk membuka Buku Catatan Detektif (Penemuan, Catatan, Profil, dan Peta).[/color]",
                 "[color=#00f0ff]Dekati objek (seperti Cermin Biometrik di dinding atau Meja Dinas) dan tekan E saat kotak biru muncul untuk berinteraksi.[/color]"
             ]
         },
@@ -133,6 +133,53 @@
                 }
             ]
         },
+        "CH1_PRESCOTT_POST": {
+            "speaker": "Detective Miles Prescott",
+            "lines": [
+                {
+                    "name": "Detective Miles Prescott",
+                    "text": "Kerja bagus soal Miller, Vance. Ada hal lain yang perlu kupastikan?",
+                    "choices": [
+                        {
+                            "text": "Bagaimana kondisi distrik Sub-Sektor 4?",
+                            "next": [
+                                {
+                                    "name": "Detective Miles Prescott",
+                                    "text": "Distrik buruh industri kotor. Penuh pipa bocor dan jelaga. Belakangan ini kelompok pemberontak selatan makin aktif menyusup ke pabrik-pabrik."
+                                },
+                                {
+                                    "name": "Detective Miles Prescott",
+                                    "text": "Banyak buruh yang menolak suplemen penstabil kognitif. Rezim menyebutnya zona kontaminasi pemikiran kelas 3."
+                                }
+                            ]
+                        },
+                        {
+                            "text": "Kenapa kaset analog begitu ditakuti birokrasi?",
+                            "note": "kaset_analog",
+                            "next": [
+                                {
+                                    "name": "Detective Miles Prescott",
+                                    "text": "Karena kaset pita magnetik tidak punya jejak data digital, Vance. Tidak bisa diaudit lewat satelit, tidak bisa dipindai oleh firewall pusat."
+                                },
+                                {
+                                    "name": "Detective Miles Prescott",
+                                    "text": "Dan yang paling berbahaya: rekaman suara organik membangkitkan resonansi memori lama warga sebelum restrukturisasi Tabula Rasa—program penghapusan ingatan massal milik rezim."
+                                }
+                            ]
+                        },
+                        {
+                            "text": "Langkah kita selanjutnya apa setelah Miller?",
+                            "next": [
+                                {
+                                    "name": "Detective Miles Prescott",
+                                    "text": "Miller menyebut nama Colin di gudang suku cadang timur. Sisir area gudang itu, lalu cocokkan seluruh penemuanmu di Analisis Sintesis [C] sebelum kita bergerak ke dok."
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
         "CH1_TONIC": {
             "speaker": "HUD-Mirror Biometrik",
             "note": "anomali_biometrik",
@@ -140,7 +187,7 @@
                 "[ANOMALI KOGNITIF: DETAK JANTUNG +38 BPM // MEMORI TIDAK STABIL]",
                 {
                     "name": "Arthur Vance",
-                    "text": "Ampul emas The Tonic (Cognitive Stabilizer No. 9) tersedia di meja cermin.",
+                    "text": "Kapsul emas The Tonic (Cognitive Stabilizer No. 9) tersedia di meja cermin.",
                     "choices": [
                         {
                             "text": "Telan The Tonic sesuai protokol biro",
@@ -152,7 +199,7 @@
                             ]
                         },
                         {
-                            "text": "Biarkan ampul di meja dan pertahankan ingatan",
+                            "text": "Biarkan kapsul di meja dan pertahankan ingatan",
                             "memory": 10,
                             "suspicion": 10,
                             "flag": "tonic_skipped_ch1",

@@ -59,23 +59,24 @@ func _build_ui() -> void:
 	overline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(overline)
 
-	var title := _label(String(GameManager.ENDING_TITLES.get(ending_id, "ENDING")), 14, C_CYAN)
-	title.position = Vector2(30, 48)
-	title.size = Vector2(580, 24)
+	var title := _label(String(GameManager.ENDING_TITLES.get(ending_id, "ENDING")), 10, C_CYAN)
+	title.position = Vector2(20, 44)
+	title.size = Vector2(600, 40)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(title)
 
 	var rule := ColorRect.new()
-	rule.position = Vector2(250, 84)
+	rule.position = Vector2(250, 88)
 	rule.size = Vector2(140, 2)
 	rule.color = Color(C_CYAN, 0.35)
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(rule)
 
 	var body := RichTextLabel.new()
-	body.position = Vector2(60, 102)
-	body.size = Vector2(520, 160)
+	body.position = Vector2(48, 98)
+	body.size = Vector2(544, 166)
 	body.bbcode_enabled = true
 	body.scroll_active = false
 	body.add_theme_font_size_override("normal_font_size", 8)

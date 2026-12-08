@@ -1,9 +1,10 @@
-[gd_resource type="SpriteFrames" load_steps=5 format=3]
+[gd_resource type="SpriteFrames" load_steps=6 format=3]
 
 [ext_resource type="Texture2D" path="res://characters/npcs/colin/frames/depan.png" id="1_depan"]
 [ext_resource type="Texture2D" path="res://characters/npcs/colin/frames/belakang.png" id="2_belakang"]
 [ext_resource type="Texture2D" path="res://characters/npcs/colin/frames/kiri.png" id="3_kiri"]
 [ext_resource type="Texture2D" path="res://characters/npcs/colin/frames/kanan.png" id="4_kanan"]
+[ext_resource type="Texture2D" path="res://characters/npcs/colin/frames/wafat.png" id="5_wafat"]
 
 [resource]
 animations = [{
@@ -78,4 +79,12 @@ animations = [{
 "loop": true,
 "name": &"walk_right",
 "speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_wafat")
+}],
+"loop": true,
+"name": &"dead",
+"speed": 1.0
 }]

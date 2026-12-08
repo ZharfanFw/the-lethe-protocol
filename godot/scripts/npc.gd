@@ -41,7 +41,9 @@ func _ready() -> void:
 		if sprite_frames:
 			animated_sprite.sprite_frames = sprite_frames
 		animated_sprite.scale = sprite_scale
-		if animated_sprite.sprite_frames:
+		if _is_corpse_state() and animated_sprite.sprite_frames and animated_sprite.sprite_frames.has_animation(&"dead"):
+			animated_sprite.play(&"dead")
+		elif animated_sprite.sprite_frames:
 			if animated_sprite.sprite_frames.has_animation(StringName(default_animation)):
 				animated_sprite.play(StringName(default_animation))
 			elif animated_sprite.sprite_frames.has_animation(&"idle_down"):
@@ -128,7 +130,11 @@ func _unhandled_input(event: InputEvent) -> void:
 						GameManager.set_flag(quest_flag, true)
 
 			if not handled_quest and not npc_id.is_empty():
-				var entry := GameManager.get_npc_dialogue(npc_id)
+				var entry := {}
+				if npc_id == "prescott" and GameManager.current_chapter == 1 and GameManager.has_flag("miller_interrogated"):
+					entry = GameManager.get_interactable_dialogue("CH1_PRESCOTT_POST", 1)
+				if entry.is_empty():
+					entry = GameManager.get_npc_dialogue(npc_id)
 				if not entry.is_empty():
 					active_speaker = str(entry.get("speaker", active_speaker))
 					var json_lines: Variant = entry.get("lines", [])
@@ -199,10 +205,18 @@ func _on_dialogue_ended() -> void:
 	if player_in_range and prompt_label:
 		prompt_label.visible = true
 
+func _is_corpse_state() -> bool:
+	return npc_id == "colin" and GameManager.has_flag("colin_sparrow_met")
+
 func _face_front() -> void:
+	if _is_corpse_state() and animated_sprite and animated_sprite.sprite_frames and animated_sprite.sprite_frames.has_animation(&"dead"):
+		animated_sprite.play(&"dead")
+		return
 	_play_direction(&"idle_down", &"walk_down")
 
 func face_target(target_pos: Vector2) -> void:
+	if _is_corpse_state():
+		return
 	if not animated_sprite:
 		animated_sprite = get_node_or_null("AnimatedSprite2D")
 	if not animated_sprite or not animated_sprite.sprite_frames:

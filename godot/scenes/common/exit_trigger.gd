@@ -60,7 +60,7 @@ func try_transition() -> void:
 			else:
 				missing_other = true
 		if needs_combine and not missing_other:
-			UIManager.say("Arthur Vance", ["Aku belum bisa keluar dari area ini. Masih ada bukti kunci yang harus kugabungkan di Analisis Sintesis [C]."])
+			UIManager.say("Arthur Vance", ["Aku belum bisa keluar dari area ini. Masih ada penemuan kunci yang perlu kugabungkan di Analisis Sintesis [C]."])
 		else:
 			UIManager.say("Arthur Vance", ["Saya belum bisa meninggalkan area ini. Masih ada petunjuk kunci yang harus diselesaikan."])
 		return

@@ -19,32 +19,32 @@
 		"EVID-102": {
 			"name": "Testimoni Miller",
 			"category": "Testimoni",
-			"description": "Kaset itu bukan buatan saya! Saya hanya mengambilnya di gudang suku cadang lama Sub-Sektor 4 dari pria bernama Colin yang selalu meninggalkan tanda di kisi ventilasi.",
-			"clue_link": "Menyebut Colin dan tanda khusus di kisi ventilasi gudang. Padankan dengan bukti fisik atau grafis yang ditemukan di ventilasi."
+			"description": "Pengakuan Miller: 'Kaset itu bukan buatan saya! Saya mengambilnya di gudang tua Sub-Sektor 4 dari pria bernama Colin yang selalu meninggalkan tanda sandi UV di kisi ventilasi.'",
+			"clue_link": "Miller menyebut Colin menaruh tanda sandi di kisi ventilasi gudang. Cocokkan kesaksian ini dengan coretan yang ditemukan di ventilasi."
 		},
 		"EVID-103": {
 			"name": "Puntung Kretek Black Clove",
 			"category": "Fisik",
-			"description": "Puntung rokok cengkeh manis asli kawasan selatan. Tembakau non-sintetis ilegal selundupan perlawanan yang masih baru di lantai gudang.",
-			"clue_link": "Jejak biologis penyusup di gudang Sub-Sektor 4. Hubungkan dengan catatan atau peta arah kabur milik si pemilik jejak."
+			"description": "Puntung rokok cengkeh manis merek selatan yang masih baru dimatikan di gudang. Bau cengkehnya tajam dan menempel pada kertas catatan di dekatnya.",
+			"clue_link": "Jejak biologis perokok di gudang Sub-Sektor 4—selaras dengan catatan pelarian bertanda tangan Colin yang beraroma cengkeh serupa."
 		},
 		"EVID-104": {
 			"name": "Coretan Hex Ventilasi",
 			"category": "Digital / Teks",
-			"description": "Tulisan fosfor UV di ventilasi: 0x4F5552 // T-CORE // SPARROW. T-CORE adalah kode arsitektur komputasi elit The Registry.",
-			"clue_link": "Tanda 'SPARROW' di ventilasi memakai arsitektur T-CORE. Padankan dengan kesaksian buruh gudang yang menyebut tanda ventilasi."
+			"description": "Tulisan fosfor UV di kisi ventilasi gudang: 0x4F5552 // T-CORE // SPARROW. Format kode T-CORE ini identik dengan ciri pemasok yang disebut saksi buruh.",
+			"clue_link": "Menghubungkan alias 'SPARROW' dan arsitektur T-CORE tepat pada tanda ventilasi yang disebutkan dalam pengakuan Miller."
 		},
 		"EVID-105": {
 			"name": "Peta Rute Dok & Catatan Thur",
 			"category": "Fisik / Dokumen",
-			"description": "Peta saluran air menuju Dok Whitehall Bawah bertuliskan: 'Thur, temui aku di batas air sebelum Graves menutup jaringnya. - Colin'",
-			"clue_link": "Menunjukkan jalur pelarian Colin ke batas air dok. Padankan dengan jejak fisik yang tertinggal di lokasi gudang."
+			"description": "Peta saluran air menuju Dok Whitehall Bawah bertuliskan: 'Thur, temui aku di batas air. - Colin'. Sudut kertasnya beraroma tembakau cengkeh Black Clove.",
+			"clue_link": "Catatan rute kabur Colin beraroma cengkeh khas selatan—terhubung langsung dengan puntung kretek yang tertinggal di lantai gudang."
 		},
 		"EVID-201": {
 			"name": "Log Vance-Cipher Rev3",
 			"category": "Digital / Kode",
-			"description": "Blok kode enkripsi pembobol Deep Vault dengan algoritma celah 40ms dan struktur gerbang logika T-CORE berbasis fonetik Nusantara.",
-			"clue_link": "Memakai pola arsitektur T-CORE milik perancang lama. Hubungkan dengan hasil dekripsi identitas Sparrow berpola T-CORE dari Sub-Sektor 4."
+			"description": "Blok kode enkripsi pembobol Deep Vault dengan celah 40ms dan struktur gerbang logika T-CORE bergaya fonetik Nusantara yang persis seperti cara kerja Arthur.",
+			"clue_link": "Memakai pola arsitektur T-CORE yang sama persis dengan kode 'SPARROW' hasil dekripsi dari Sub-Sektor 4."
 		},
 		"EVID-202": {
 			"name": "Token Otoritas Penyerbuan",
@@ -54,41 +54,41 @@
 		"EVID-203": {
 			"name": "Testimoni Colin Ward",
 			"category": "Testimoni",
-			"description": "Wasiat Colin Ward: Arthur adalah Kepala Arsitek Kognitif perancang Protokol Jayabaya. 'Sandi kuncinya... 12-09... generasi ke-4... jangan sampai Graves mendahuluimu!'",
-			"clue_link": "Memuat fragmen sandi warisan (12-09-4), tetapi koordinat lokasi penyimpanannya baru lengkap jika digabung dengan pesan darah terakhir Colin di kaca van."
+			"description": "Wasiat terakhir Colin: Arthur adalah perancang Protokol Jayabaya. 'Sandi brankasnya 12-09... generasi ke-4...' namun ia wafat sebelum sempat menyebut nomor brankasnya.",
+			"clue_link": "Menyimpan potongan sandi angka (12-09-4), tetapi nomor brankas tujuannya baru terungkap bila disatukan dengan pesan darah terakhir di kaca van."
 		},
 		"EVID-204": {
 			"name": "Goresan Darah Laci 884-B",
 			"category": "Fisik / Teks",
-			"description": "Pesan darah yang ditulis Colin menjelang ajal di kaca jendela van: SEKTOR 0 // LACI 884-B.",
-			"clue_link": "Menunjuk lokasi brankas Sektor 0 Laci 884-B. Gabungkan dengan kesaksian wasiat Colin untuk menyusun sandi 5 digit pembukanya."
+			"description": "Pesan darah yang digoreskan Colin menjelang ajal di kaca van: SEKTOR 0 // LACI 884-B. Lokasi brankas arsip rahasia yang membutuhkan kombinasi angka.",
+			"clue_link": "Menunjuk alamat fisik Laci 884-B di Sektor 0, tetapi kombinasi angkanya hanya dimiliki oleh wasiat lisan terakhir Colin."
 		},
 		"EVID-205": {
-			"name": "Residu Neurotoksin Hidrolik",
+			"name": "Residu Racun Saraf Hidrolik",
 			"category": "Forensik",
-			"description": "Racun saraf sintetis berdaya bunuh instan yang dikendalikan dari jarak jauh oleh jaringan pusat Direktur Graves."
+			"description": "Racun saraf sintetis berdaya bunuh instan yang diaktifkan dari jarak jauh oleh jaringan pusat Direktur Graves."
 		},
 		"EVID-301": {
 			"name": "Ukiran Kayu Edward Vance (Dead Drop #1)",
 			"category": "Fisik / Artefak",
-			"description": "Lempengan kayu ulin berukir aksara Nusantara peninggalan mendiang ayah Arthur yang menyimpan struktur gelombang fonetik sandi Protokol Jayabaya.",
-			"clue_link": "Artefak kunci logika kuno dari Laci 884-B. Padankan dengan kaset instruksi milik Arthur yang ditemukan bersama ukiran ini."
+			"description": "Lempengan kayu ulin berukir aksara Nusantara dari Laci 884-B. Pola aksara ini belum bisa dibaca urutannya tanpa panduan suara yang disimpan di laci yang sama.",
+			"clue_link": "Artefak kunci logika dari Dead Drop #1—memerlukan rekaman suara instruksi Arthur dari Laci 884-B untuk mengurai urutannya."
 		},
 		"EVID-302": {
 			"name": "Kaset Mikro Rekaman Arthur (Dead Drop #1)",
 			"category": "Audio / Analog",
-			"description": "Rekaman suara Arthur masa lalu: kunci logika Protokol Jayabaya ada pada ukiran ayahmu, sedangkan modul fisik peluncurnya dipegang Komandan Garrick Shaw.",
-			"clue_link": "Menyebut kunci logika ada pada ukiran kayu Edward Vance. Gabungkan terlebih dahulu dengan ukiran kayu ayah Arthur."
+			"description": "Rekaman suara Arthur masa lalu: 'Kunci logika Protokol Jayabaya ada pada ukiran kayu ayahmu; satukan dulu sebelum digabung dengan modul fisik milik Garrick Shaw.'",
+			"clue_link": "Instruksi langsung dari Dead Drop #1 untuk membaca dan mendekripsi pola aksara pada ukiran kayu Edward Vance."
 		},
 		"EVID-303": {
 			"name": "Tabung Titanium (Dead Drop #2)",
 			"category": "Fisik / Modul",
-			"description": "Modul fisik otentikasi kuantum dari Garrick Shaw yang dibutuhkan untuk mengaktifkan Master Key di meja kerja Graves.",
-			"clue_link": "Komponen fisik Dead Drop #2. Satukan dengan kunci enkripsi ukiran Edward yang sudah didekripsi dari Dead Drop #1."
+			"description": "Modul perangkat keras kuantum dari Garrick Shaw. Tabung ini kosong tanpa perangkat lunak kunci logika hasil dekripsi Dead Drop #1.",
+			"clue_link": "Komponen keras Dead Drop #2—butuh kunci enkripsi ukiran Edward yang sudah didekripsi agar blueprint Master Key terbentuk utuh."
 		},
 		"EVID-304": {
 			"name": "Rokok Kretek Garrick Shaw",
-			"category": "Fisik / Bukti",
+			"category": "Fisik / Temuan",
 			"description": "Kretek Black Clove beraroma cengkeh selatan yang identik dengan puntung rokok di gudang Sub-Sektor 4."
 		},
 		"EVID-401": {
@@ -99,14 +99,14 @@
 		"EVID-402": {
 			"name": "Buku Besar Rekening Graves",
 			"category": "Digital / Keuangan",
-			"description": "Aliran dana korupsi triliunan kredit hasil penjualan konsesi tambang dan pembalakan hutan adat oleh Direktur Graves.",
-			"clue_link": "Motif ekonomi kejahatan agraria Graves. Hubungkan dengan bukti visual eksekusi Edward Vance untuk menyibak kebenaran penuh."
+			"description": "Aliran dana korupsi triliunan kredit hasil penjualan konsesi hutan dan tanah adat oleh Direktur Graves—menjelaskan motif ekonomi di balik penghapusan memori kota.",
+			"clue_link": "Mengungkap motif uang perampokan tanah adat oleh Graves, yang berhubungan langsung dengan rekaman eksekusi saksi kuncinya di tahun 2068."
 		},
 		"EVID-403": {
 			"name": "Rekaman Satelit Eksekusi Edward",
 			"category": "Digital / Video",
-			"description": "Rekaman video satelit 2068 yang membuktikan Lucian Graves muda menembak mati Edward Vance demi menutupi perampokan tanah ulayat.",
-			"clue_link": "Bukti kejahatan langsung Graves terhadap ayah Arthur. Padankan dengan buku besar rekening korupsi untuk mengunci motif The Registry."
+			"description": "Rekaman video satelit 2068 saat Lucian Graves muda menembak mati Edward Vance demi membungkam perlawanan terhadap perampasan tanah adat.",
+			"clue_link": "Bukti eksekusi berdarah untuk menutupi perampokan tanah adat—menjadi kepingan pasangan bagi buku besar rekening korupsi Graves."
 		},
 		"EVID-404": {
 			"name": "The Master Override Key",

@@ -58,7 +58,7 @@ func _build_room_props() -> void:
 	var terminal := get_node_or_null("EndingTerminal") as Node2D
 	if terminal:
 		terminal.z_index = 5
-		_ensure_interact_reach(terminal, 34.0)
+		_ensure_interact_reach(terminal, 48.0)
 		_attach_terminal_prop(terminal, "TERMINAL SATELIT", Color("#00f0ff"))
 
 func _attach_prescott_animated_sprite(target: Node2D) -> void:

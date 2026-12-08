@@ -1,8 +1,9 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/npc_garrick.tscn" id="1_garrick"]
 [ext_resource type="PackedScene" path="res://scenes/npc_prescott.tscn" id="2_officer"]
 [ext_resource type="Texture2D" path="res://assets/map/ch3_undercity.png" id="3_map_tex"]
+[ext_resource type="Texture2D" path="res://characters/npcs/garrick/frames/wafat.png" id="4_garrick_wafat"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(640, 24)
@@ -85,21 +86,26 @@ shape = SubResource("RectangleShape2D_barricade")
 [node name="PhosphorFireGroup" type="Node2D" parent="."]
 visible = false
 
-[node name="FireGlow1" type="ColorRect" parent="PhosphorFireGroup"]
-offset_left = 390.0
-offset_top = 52.0
-offset_right = 510.0
-offset_bottom = 122.0
-mouse_filter = 2
-color = Color(1.0, 0.35, 0.08, 0.28)
+[node name="GarrickCorpse" type="Sprite2D" parent="PhosphorFireGroup"]
+texture_filter = 1
+position = Vector2(450, 84)
+scale = Vector2(0.24, 0.24)
+texture = ExtResource("4_garrick_wafat")
 
-[node name="FireGlow2" type="ColorRect" parent="PhosphorFireGroup"]
-offset_left = 415.0
-offset_top = 66.0
-offset_right = 485.0
-offset_bottom = 110.0
-mouse_filter = 2
-color = Color(1.0, 0.65, 0.15, 0.42)
+[node name="PhosphorAshParticles" type="CPUParticles2D" parent="PhosphorFireGroup"]
+position = Vector2(450, 84)
+amount = 18
+lifetime = 1.6
+emission_shape = 3
+emission_rect_extents = Vector2(22, 10)
+direction = Vector2(0, -1)
+spread = 28.0
+gravity = Vector2(0, -8)
+initial_velocity_min = 6.0
+initial_velocity_max = 16.0
+scale_amount_min = 1.2
+scale_amount_max = 2.4
+color = Color(0.95, 0.52, 0.2, 0.55)
 
 [node name="TacticalOfficer" parent="." instance=ExtResource("2_officer")]
 position = Vector2(175, 282)

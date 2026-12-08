@@ -11,6 +11,8 @@ var _prescott_van_triggered: bool = false
 
 func _ready() -> void:
 	super._ready()
+	if not GameManager.inventory_updated.is_connected(_on_inventory_updated):
+		GameManager.inventory_updated.connect(_on_inventory_updated)
 	var tree := get_tree()
 	if tree and not tree.node_added.is_connected(_on_node_added):
 		tree.node_added.connect(_on_node_added)
@@ -111,6 +113,7 @@ func _on_van_loaded() -> void:
 		office_nodes.process_mode = Node.PROCESS_MODE_DISABLED
 	var map_node: Node = world.get("current_map") if world else null
 	_reparent_children_to_map(van_nodes, map_node)
+	_sync_van_clues_visibility()
 	GameManager.unlock_profile("colin")
 
 	var prescott := map_node.get_node_or_null("NPCPrescott") as Node2D if map_node else null
@@ -135,6 +138,26 @@ func _on_van_loaded() -> void:
 			"Pintu baja van kukunci dari luar, Vance. Di luar hanya ada gemercik air laut dan tim taktis yang berjaga.",
 			"Kau punya waktu sepuluh menit di bilik kedap suara ini untuk menginterogasi Sparrow."
 		])
+
+func _on_inventory_updated() -> void:
+	if world and str(world.get("current_map_id")) == "ch2_dock":
+		_sync_van_clues_visibility.call_deferred()
+
+func _sync_van_clues_visibility() -> void:
+	var map_node: Node = world.get("current_map") if world else null
+	if not map_node:
+		return
+	var colin_done: bool = GameManager.has_flag("colin_sparrow_met") or GameManager.has_evidence("EVID-203")
+	for ev_name in ["Evidence204", "Evidence205"]:
+		var node := map_node.get_node_or_null(ev_name)
+		if node:
+			node.visible = colin_done
+			node.process_mode = Node.PROCESS_MODE_INHERIT if colin_done else Node.PROCESS_MODE_DISABLED
+			if node is Area2D:
+				node.set_deferred("monitoring", colin_done)
+	var colin := map_node.get_node_or_null("NPCColin")
+	if colin and colin_done and colin.has_method("_face_front"):
+		colin._face_front()
 
 func _on_van_dialogue_ended() -> void:
 	if not world or str(world.get("current_map_id")) != "ch2_dock":

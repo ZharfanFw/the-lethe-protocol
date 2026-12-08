@@ -14,7 +14,7 @@
 			"speaker": "Arthur Vance",
 			"role": "INSPEKTUR // UNIT V-09",
 			"lines": [
-				"Tubuh Colin sudah dingin di lantai van. Urat lehernya menghitam akibat neurotoksin.",
+				"Tubuh Colin sudah dingin di lantai van. Urat lehernya menghitam akibat racun saraf.",
 				"Aku harus memeriksa residu racun di kerah tahanannya dan goresan darah di kaca jendela van sebelum Prescott membuka pintu."
 			]
 		}
@@ -78,7 +78,7 @@
 					"name": "Arthur Vance",
 					"text": "Edward Vance...? Kepalaku—! Dinding kabut di ingatanku mendadak runtuh!"
 				},
-				"Graves membunuh ayahmu demi mencuri buku besar tanah ulayat! Elit birokrasi menjual hutan, emas, dan pulau-pulau kita ke pihak asing, lalu membagi-bagi triliunan kredit itu ke rekening mereka!",
+				"Graves membunuh ayahmu demi mencuri buku besar tanah adat! Elit birokrasi menjual hutan, emas, dan pulau-pulau kita ke pihak asing, lalu membagi-bagi triliunan kredit itu ke rekening mereka!",
 				"Dan agar rakyat tidak memberontak, mereka menciptakan The Lethe Protocol untuk mencuci otak warga! Kamu yang merancang sistem itu, Arthur! Kamu Kepala Arsitek Kognitifnya!",
 				"Kamu menanam pintu belakang Protokol Jayabaya dengan sandi aksara ayahmu! Tapi Graves mencium rencanamu dan mencuci otakmu dengan mesin ciptaanmu sendiri!",
 				{
@@ -87,12 +87,12 @@
 				},
 				{
 					"name": "Sistem Van Taktis",
-					"text": "[color=#ff3366][OVERRIDE OTOMATIS // FAILSAFE PROTOKOL GRAVES DIJALANKAN][/color]",
+					"text": "[color=#ff3366][OVERRIDE OTOMATIS // PENGAMAN PROTOKOL GRAVES DIJALANKAN][/color]",
 					"effect": "shake"
 				},
 				{
 					"name": "Arthur Vance",
-					"text": "Sirine failsafe berbunyi! Jarum mikro menyembul dari kerah baju tahanan Colin dan menyuntikkan racun saraf hijau pekat! Tidak—bertahanlah, Colin!"
+					"text": "Sirine pengaman otomatis berbunyi! Jarum mikro menyembul dari kerah baju tahanan Colin dan menyuntikkan racun saraf hijau pekat! Tidak—bertahanlah, Colin!"
 				},
 				"Uhuk...! Dengarkan aku, Thur... Sandi kuncinya... 12-09... generasi ke-4... Selesaikan tugas ayahmu...",
 				{
@@ -116,8 +116,8 @@
 		"EVID-205": {
 			"speaker": "Arthur Vance",
 			"lines": [
-				"Jarum mikro hidrolik di kerah tahanan Colin menyuntikkan racun saraf neurotoksin hijau pekat.",
-				"Failsafe pembunuh otomatis yang dikendalikan langsung dari jaringan pusat Direktur Graves untuk membungkam Colin selamanya."
+				"Jarum mikro hidrolik di kerah tahanan Colin menyuntikkan racun saraf hijau pekat.",
+				"Pengaman pembunuh otomatis yang dikendalikan langsung dari jaringan pusat Direktur Graves untuk membungkam Colin selamanya."
 			]
 		}
 	}

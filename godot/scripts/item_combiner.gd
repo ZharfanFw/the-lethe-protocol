@@ -34,9 +34,9 @@ const C_WARN := Color("#ff3366")
 const C_TEXT := Color("#e8fcff")
 const C_DIM := Color("#88d4e8")
 
-@export var max_hp: int = 100
+@export var max_hp: int = 60
 @export var wrong_combine_penalty: int = 10
-var current_hp: int = 100
+var current_hp: int = 60
 
 var inventory: Array[Dictionary] = [
 	{"id": "lencana", "name": "Lencana Unit V-09", "qty": 1, "icon": preload("res://icon.svg"), "desc": "Lencana resmi Inspektur Elit Unit V-09 The Registry."},
@@ -259,7 +259,7 @@ func _update_hp_ui(animate := true) -> void:
 	current_hp = clampi(current_hp, 0, max_hp)
 	var bars := hp_row.get_children()
 	var active := ceili(float(current_hp) / 10.0)
-	var c_on := C_GREEN if active > 5 else (Color("#ffb703") if active > 2 else C_WARN)
+	var c_on := C_GREEN if active > 3 else (Color("#ffb703") if active > 1 else C_WARN)
 	var c_off := Color(0.06, 0.16, 0.24, 0.65)
 	for i in range(bars.size()):
 		var target := c_on if i < active else c_off
@@ -304,7 +304,7 @@ func _refresh_ui() -> void:
 		if combine_btn: combine_btn.self_modulate = C_CARD
 		for b in [beam_left, beam_right, beam_down]:
 			if b: b.color = C_DIM
-		if status_text: status_text.text = "[color=#88d4e8]Belum ada barang bukti yang dapat dianalisis.[/color]"
+		if status_text: status_text.text = "[color=#88d4e8]Belum ada penemuan yang dapat dianalisis.[/color]"
 		return
 	if selector:
 		selector.visible = true
@@ -389,7 +389,7 @@ func _on_combine_pressed() -> void:
 		
 		result_slot.self_modulate = C_WARN
 		for b in [beam_left, beam_right, beam_down]: b.color = C_WARN
-		status_text.text = "[color=#ff3366][SINTESIS GAGAL!][/color]\nBukti tidak memiliki keterkaitan logis."
+		status_text.text = "[color=#ff3366][SINTESIS GAGAL!][/color]\nPenemuan yang dipilih tidak memiliki keterkaitan logis."
 		return
 	
 	var new_item: Dictionary = matched["result"].duplicate()

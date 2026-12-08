@@ -112,7 +112,7 @@ func interact() -> void:
 			return
 		elif GameManager.has_flag("tonic_skipped_ch1"):
 			UIManager.say("HUD-Mirror Biometrik", [
-				"Denyut nadi masih fluktuatif [BPM: 94]. Ampul The Tonic masih tergeletak di atas meja, belum diminum."
+				"Denyut nadi masih fluktuatif [BPM: 94]. Kapsul The Tonic masih tergeletak di atas meja, belum diminum."
 			])
 			return
 	elif lookup_id == "CH1_WARDROBE":

@@ -133,7 +133,7 @@ func _attach_prop_visual(target: Node2D, _title_text: String, prop_size: Vector2
 
 func _build_lightning_overlay() -> void:
 	var layer := CanvasLayer.new()
-	layer.layer = 5
+	layer.layer = 0
 	add_child(layer)
 
 	_lightning_rect = ColorRect.new()
@@ -148,6 +148,9 @@ func _run_lightning_loop() -> void:
 		await get_tree().create_timer(randf_range(7.0, 12.0)).timeout
 		if not is_inside_tree() or _lightning_rect == null:
 			break
+		if UIManager.is_paused() or UIManager._is_any_overlay_open():
+			_lightning_rect.color.a = 0.0
+			continue
 		var tween := create_tween()
 		tween.tween_property(_lightning_rect, "color:a", 0.16, 0.06)
 		tween.tween_property(_lightning_rect, "color:a", 0.0, 0.12)

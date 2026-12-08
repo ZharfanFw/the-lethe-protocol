@@ -198,28 +198,28 @@ var db := {
 			"id": "ch1_subsector4",
 			"name": "Sub-Sektor 4", "qty": "Distrik",
 			"desc": "Kawasan industri padat jelaga dan pipa uap.\nArea pos pemeriksaan awal & gudang tua.",
-			"pos": Vector2(109, 159),
+			"pos": Vector2(99, 125),
 			"info": "[color=#00f0ff][b]AREA INVESTIGASI[/b][/color]\nPos pemeriksaan penuh pengawasan dan blok\ngudang suku cadang yang lama terbengkalai."
 		},
 		{
 			"id": "ch2_dock",
 			"name": "Dok Whitehall Bawah", "qty": "Kanal",
 			"desc": "Dermaga kargo bawah tanah yang lembap dan\njauh dari sorotan kamera distrik pusat.",
-			"pos": Vector2(256, 75),
+			"pos": Vector2(255, 53),
 			"info": "[color=#ffd500][b]PETUNJUK LOKASI[/b][/color]\nJalur perairan gelap yang kerap dipakai untuk\npergerakan diam-diam menembus batas sektor."
 		},
 		{
 			"id": "ch3_sector0",
 			"name": "Arsip Sektor 0", "qty": "Bunker",
 			"desc": "Bunker arsip fisik lama di bawah gedung biro\ndengan akses terbatas dan sensor keamanan.",
-			"pos": Vector2(74, 212),
+			"pos": Vector2(57, 202),
 			"info": "[color=#ffd500][b]PETUNJUK LOKASI[/b][/color]\nMenyimpan berkas fisik pra-restrukturisasi yang\ntidak tercatat di jaringan digital pusat."
 		},
 		{
 			"id": "ch4_office_top",
 			"name": "Menara Whitehall Lt. 80", "qty": "Puncak",
 			"desc": "Puncak Menara Eksekutif The Registry.\nPusat kendali administratif Distrik Concord.",
-			"pos": Vector2(306, 178),
+			"pos": Vector2(290, 160),
 			"info": "[color=#ffd500][b]PETUNJUK LOKASI[/b][/color]\nAkses hanya dibuka bagi pejabat teras; segala\nkeputusan akhir biro bermula dari lantai ini."
 		}
 	]
@@ -362,7 +362,7 @@ func _make_patch(t: Texture2D, c: Color, p: Vector2, s: Vector2, m: int) -> Nine
 	return n
 
 func _build_decorations() -> void:
-	var tab_names := ["BUKTI", "CATATAN", "PROFIL", "PETA"]
+	var tab_names := ["PENEMUAN", "CATATAN", "PROFIL", "PETA"]
 	for i in range(4):
 		var t := Button.new()
 		t.focus_mode = Control.FOCUS_NONE
@@ -375,7 +375,7 @@ func _build_decorations() -> void:
 		var l := Label.new()
 		l.text = tab_names[i]
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		l.add_theme_color_override("font_color", C_TEXT); l.add_theme_font_size_override("font_size", 9)
+		l.add_theme_color_override("font_color", C_TEXT); l.add_theme_font_size_override("font_size", 7)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		t.add_child(l)
 		l.size = Vector2(74, 60)
@@ -406,7 +406,7 @@ func _build_decorations() -> void:
 	left_page.add_child(hint)
 	
 	var combine_hint := Label.new()
-	combine_hint.text = "Tekan [C] untuk Gabungkan Bukti"; combine_hint.position = Vector2(22, 436)
+	combine_hint.text = "Tekan [C] untuk Gabungkan Penemuan"; combine_hint.position = Vector2(22, 436)
 	combine_hint.add_theme_color_override("font_color", C_CYAN); combine_hint.add_theme_font_size_override("font_size", 9)
 	left_page.add_child(combine_hint)
 
@@ -540,7 +540,7 @@ func _switch_tab(t: int) -> void:
 	if map_panel:
 		map_panel.visible = is_map
 	if title_label:
-		title_label.text = ["Bukti", "Catatan", "Profil", "Peta"][tab]
+		title_label.text = ["Penemuan", "Catatan", "Profil", "Peta"][tab]
 	if tab == 0:
 		var ev_items: Array = []
 		for ev_id in GameManager.collected_evidence:
@@ -554,13 +554,13 @@ func _switch_tab(t: int) -> void:
 			var reqs: Array = ded_info.get("requires", [])
 			var ded_desc: String = str(ded_info.get("desc", ""))
 			if ded_desc.is_empty():
-				ded_desc = "Kesimpulan investigasi terverifikasi dari sintesis bukti: %s." % ", ".join(reqs)
+				ded_desc = "Kesimpulan investigasi terverifikasi dari sintesis penemuan: %s." % ", ".join(reqs)
 			note_items.append({
 				"name": "[DEDUKSI] " + ded_title,
 				"qty": "",
 				"desc": ded_desc,
 				"note": "[color=#00ff88][b][DEDUKSI TERBUKA][/b][/color]\nID: %s (+%d%% Memori)" % [ded_id, int(ded_info.get("memory_bonus", 10))],
-				"extra": "[color=#00f0ff][b][KOMPONEN BUKTI][/b][/color]\n• " + "\n• ".join(reqs)
+				"extra": "[color=#00f0ff][b][KOMPONEN PENEMUAN][/b][/color]\n• " + "\n• ".join(reqs)
 			})
 		for note_entry in db[1]:
 			var nid: String = str(note_entry.get("id", "")).to_lower()
@@ -581,6 +581,13 @@ func _switch_tab(t: int) -> void:
 			if GameManager.has_map(mid):
 				map_items.append(m)
 		items = map_items
+		if player_pin:
+			var pin_coords := Vector2(99, 125)
+			match GameManager.current_chapter:
+				2: pin_coords = Vector2(255, 53)
+				3: pin_coords = Vector2(57, 202)
+				4, 5: pin_coords = Vector2(290, 160)
+			player_pin.position = pin_coords
 	scroll_off = 0
 	_select(0)
 
@@ -609,9 +616,9 @@ func _select(i: int) -> void:
 		if note_box: note_box.visible = true
 		if extra_box: extra_box.visible = false
 		if tab == 0:
-			if item_name: item_name.text = "Arsip Bukti Kosong"
-			if item_desc: item_desc.text = "[color=#88d4e8]Belum ada barang bukti yang ditemukan.[/color]"
-			if note_lbl: note_lbl.text = "[color=#00f0ff][b][PETUNJUK][/b][/color]\nDekati objek investigasi dan tekan [b]E[/b] untuk mengumpulkan barang bukti."
+			if item_name: item_name.text = "Arsip Penemuan Kosong"
+			if item_desc: item_desc.text = "[color=#88d4e8]Belum ada penemuan yang tercatat.[/color]"
+			if note_lbl: note_lbl.text = "[color=#00f0ff][b][PETUNJUK][/b][/color]\nDekati objek sekitar dan tekan [b]E[/b] untuk memeriksa dan mengumpulkan penemuan."
 		elif tab == 1:
 			if item_name: item_name.text = "Belum Ada Catatan"
 			if item_desc: item_desc.text = "[color=#88d4e8]Belum ada topik penyelidikan yang dicatat.[/color]"

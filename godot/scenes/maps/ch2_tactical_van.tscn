@@ -109,20 +109,3 @@ quest_evidence_id = "EVID-203"
 quest_flag = "colin_sparrow_met"
 quest_memory_bonus = 5
 quest_cutscene_id = "chapter_2"
-
-[node name="DockRainParticles" type="CPUParticles2D" parent="."]
-z_index = 20
-position = Vector2(320, -10)
-amount = 80
-lifetime = 1.1
-preprocess = 0.5
-emission_shape = 3
-emission_rect_extents = Vector2(340, 12)
-direction = Vector2(-0.2, 1)
-spread = 6.0
-gravity = Vector2(0, 0)
-initial_velocity_min = 240.0
-initial_velocity_max = 320.0
-scale_amount_min = 1.4
-scale_amount_max = 2.2
-color = Color(0.45, 0.88, 1, 0.35)

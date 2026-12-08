@@ -135,6 +135,8 @@ func _ready() -> void:
 	assert("EVID-105" in ids_in_combiner, "EVID-105 must appear in combiner!")
 
 	# 7. Perform combine on EVID-103 and EVID-105 in ItemCombiner
+	assert(combiner.max_hp == 60, "ItemCombiner max_hp must be 60 (6 synthesis attempts)!")
+	assert(combiner.hp_row.get_child_count() == 6, "ItemCombiner HpRow must render 6 attempt bars!")
 	assert(combiner.combine_btn.focus_mode == Control.FOCUS_NONE, "CombineBtn must use FOCUS_NONE so focus cannot jump to CloseBtn!")
 	assert(combiner.close_btn.focus_mode == Control.FOCUS_NONE, "CloseBtn must use FOCUS_NONE so keyboard selection never closes combiner accidentally!")
 	var idx_103 = ids_in_combiner.find("EVID-103")

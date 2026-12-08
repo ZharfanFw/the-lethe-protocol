@@ -30,6 +30,10 @@ func _run() -> void:
 	var colin: Node = ch2.world.current_map.get_node_or_null("NPCColin")
 	assert(colin != null, "NPCColin must exist in Ch2TacticalVan!")
 	assert(str(colin.get("quest_cutscene_id")) == "chapter_2", "NPCColin must use chapter_2 quest cutscene!")
+	var ev204_pre: Node = ch2.world.current_map.get_node_or_null("Evidence204")
+	var ev205_pre: Node = ch2.world.current_map.get_node_or_null("Evidence205")
+	assert(ev204_pre != null and ev205_pre != null, "Evidence204 and Evidence205 must exist in Ch2TacticalVan!")
+	assert(not ev204_pre.visible and not ev205_pre.visible, "Evidence204 and Evidence205 must stay hidden until Colin cutscene finishes!")
 
 	colin.set("player_ref", ch2.world.player)
 	colin.set("player_in_range", true)
@@ -72,6 +76,8 @@ func _run() -> void:
 	assert(GameManager.has_evidence("EVID-203"), "EVID-203 must be collected!")
 	assert(GameManager.has_note("identitas_thur"), "identitas_thur note must be unlocked!")
 	assert(GameManager.memory_meter >= 5, "Colin memory bonus must be granted!")
+	assert(colin.animated_sprite.animation == &"dead", "Colin must switch to dead corpse sprite after cutscene!")
+	assert(ev204_pre.visible and ev205_pre.visible, "Evidence204 and Evidence205 must unlock and become visible after Colin dies!")
 
 	# Second interaction with Colin uses dead body description dialogue (not overlay cutscene)
 	colin._unhandled_input(ev_e)
@@ -79,6 +85,7 @@ func _run() -> void:
 	assert(not UIManager.is_cutscene_overlay_active(), "Second interaction with Colin must not replay cutscene!")
 	assert(dlg.is_active, "Second interaction must open standard inspection dialogue!")
 	await _advance_dialogue(dlg)
+	assert(colin.animated_sprite.animation == &"dead", "Colin corpse must stay in dead animation after inspection!")
 
 	# Collect remaining van clues -> Prescott CH3_ALIBI must trigger normally
 	var ev204: Node = ch2.world.current_map.get_node_or_null("Evidence204")

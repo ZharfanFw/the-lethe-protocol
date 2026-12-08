@@ -210,6 +210,16 @@ func _ready() -> void:
 	assert(GameManager.has_flag("miller_interrogated"), "Miller must be interrogated!")
 	assert(GameManager.has_evidence("EVID-102"), "EVID-102 must be collected!")
 	assert(GameManager.has_profile("miller"), "Miller profile must be unlocked upon interrogation!")
+
+	# Verify Prescott switches to post-interrogation dialogue (no longer asks to interrogate Miller)
+	prescott._unhandled_input(ev_e)
+	assert(dlg.is_active, "Talking to Prescott post-interrogation must open dialogue!")
+	while not dlg.waiting_for_choice:
+		dlg._show_next_line()
+		await get_tree().create_timer(0.04).timeout
+	assert(dlg._active_choices.size() >= 3 and str(dlg._active_choices[2].get("text", "")).contains("setelah Miller"), "Prescott post-interrogation choices must replace outdated Miller prompt!")
+	dlg._on_choice_clicked(2, "")
+	await _advance_dialogue(dlg)
 	
 	# Verify Notebook Profile tab displays Prescott and Miller
 	var notebook = ch1.find_child("DetectiveNotebook", true, false)

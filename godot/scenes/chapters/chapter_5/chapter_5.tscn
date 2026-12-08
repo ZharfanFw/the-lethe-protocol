@@ -14,7 +14,7 @@ start_map = "indoor"
 start_spawn = Vector2(312, 255)
 
 [node name="EndingTerminal" parent="." instance=ExtResource("3_terminal")]
-position = Vector2(312, 168)
+position = Vector2(312, 124)
 
 [node name="MorningBriefing" parent="." instance=ExtResource("4_interactable")]
 position = Vector2(215, 225)
