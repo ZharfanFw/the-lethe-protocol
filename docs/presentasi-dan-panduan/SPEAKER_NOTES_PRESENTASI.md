@@ -75,8 +75,23 @@ Jika dosen bertanya *"Bagaimana arsitektur kodenya?"*, cukup ingat pembagian **5
    - `SettingsManager.gd` → Menyimpan pengaturan volume Master/BGM/SFX dan Fullscreen.
 
 2. **`scenes/chapters/` (`chapter_base.gd` + `chapter_1..5.gd`):**
-   - `chapter_base.gd` adalah induk semua chapter: mengatur BGM sesuai chapter (Ch.1–2, Ch.3, Ch.4–5) dan mengecek apakah `suspicion >= 75` untuk memicu **Ending 4** di Ch.4.
-   - Masing-masing `chapter_1..5.gd` mengatur kejadian spesifik di chapter tersebut (misal: patroli Prescott di gudang/kantor, munculnya bukti setelah Colin wafat di Ch.2, drone & Dial Lock di Ch.3, petir di Ch.4, terminal ending di Ch.5).
+   - `chapter_base.gd` adalah induk semua chapter: mengatur BGM sesuai chapter (apartemen vs kantor/investigasi, Ch.4–5 *tension*), mengecek *Core Gate* (kombinasi bukti wajib sebelum keluar chapter), dan mengecek apakah `suspicion >= 75` untuk memicu **Ending 4** di Ch.4.
+   - **`chapter_1.gd` (Apartemen Arthur → Kantor Sub-Sektor 4 → Gudang):**
+     - Mengatur transisi BGM dari musik apartemen ke musik investigasi saat masuk kantor.
+     - Memuat NPC Miller & Prescott, termasuk **patroli Prescott** bolak-balik di area gudang.
+     - Menyediakan bukti awal (`EVID-102`, `EVID-103`, `EVID-104`, `EVID-105`) dan mengunci pintu keluar sampai kombinasi wajib `EVID-102 + EVID-104` selesai.
+   - **`chapter_2.gd` (Van Taktis & Kematian Colin):**
+     - Menampilkan dialog interogasi awal dengan Colin Ward dan laporan ke Komandan Graves.
+     - Setelah event kematian Colin, sprite Colin berubah ke pose wafat dan **memunculkan 2 bukti baru** (`EVID-203`, `EVID-204`) beserta pratinjau gambarnya agar pemain sadar ada petunjuk baru.
+     - Pintu keluar terbuka setelah kombinasi wajib `EVID-203 + EVID-204` menghasilkan sandi `1-2-0-9-4`.
+   - **`chapter_3.gd` (Sektor 0 & Undercity):**
+     - Memuat **Scanner Drone** yang berpatroli (jika menabrak/terdeteksi, memengaruhi alur/dialog) dan **Dial Lock** (`1-2-0-9-4`) untuk membuka brankas berisi `EVID-301` dan `EVID-302`.
+     - Di area Undercity, pemain bertemu **Garrick Shaw** (pilihan tembak fosfor vs selamatkan Shaw yang sangat memengaruhi *Memory* & *Suspicion*) dan mengolah `EVID-303` hingga membentuk *Master Override Key* (`EVID-COMB-302`).
+   - **`chapter_4.gd` (Arsip Terlarang):**
+     - Jika `suspicion >= 75` saat masuk chapter ini, langsung memicu *ambush* **Ending 4**.
+     - Mengatur atmosfer ketegangan (BGM *tension*, efek petir/glitches), pencarian `EVID-402` & `EVID-403`, serta kombinasi wajib `EVID-COMB-401`.
+   - **`chapter_5.gd` (Terminal Inti The Registry):**
+     - Mengatur konfrontasi akhir di Terminal Inti, pilihan dialog penutup (`CH5_BRIEFING`), lalu memanggil `GameManager.determine_automatic_ending()` untuk memutar cutscene **Ending 1, 2, 3, 4, atau 5**.
 
 3. **`scripts/` (Mekanik Gameplay & UI):**
    - `player.gd` → Gerak **WASD**, animasi *Squash & Stretch*, suara langkah (`sfx_walk.ogg`), dan animasi scan `[E]`.

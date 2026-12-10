@@ -1,0 +1,37 @@
+[compress_assets] Memulai kompresi audio di /home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/assets/audio (Ogg Vorbis, q=4)...
+[compress_assets] Tidak ada file .wav/.mp3 mentah yang perlu dikonversi (semua sudah .ogg).
+[compress_assets] Memulai kompresi gambar cutscene di /home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/assets/cutscenes (JPEG, quality=82%, strip metadata)...
+[compress_assets] OK: ending3-slide2.jpg (61.3 KB) -> ending3-slide2.jpg (61.4 KB)
+[compress_assets] OK: ending1-slide2.jpg (130.5 KB) -> ending1-slide2.jpg (130.4 KB)
+[compress_assets] OK: ending2-slide2.jpg (76.1 KB) -> ending2-slide2.jpg (76.1 KB)
+[compress_assets] OK: chapter4-slide2.jpg (144.3 KB) -> chapter4-slide2.jpg (144.1 KB)
+[compress_assets] OK: ending4-slide2.jpg (122.1 KB) -> ending4-slide2.jpg (122.1 KB)
+[compress_assets] OK: chapter2-slide2.jpg (139.4 KB) -> chapter2-slide2.jpg (139.4 KB)
+[compress_assets] OK: prolog-slide2.jpg (155.3 KB) -> prolog-slide2.jpg (155.3 KB)
+[compress_assets] OK: chapter2-slide1.jpg (121.9 KB) -> chapter2-slide1.jpg (121.9 KB)
+[compress_assets] OK: ending5-slide2.jpg (98.5 KB) -> ending5-slide2.jpg (98.5 KB)
+[compress_assets] OK: ending1-slide1.jpg (264.7 KB) -> ending1-slide1.jpg (264.5 KB)
+[compress_assets] OK: chapter2-slide3.jpg (131.3 KB) -> chapter2-slide3.jpg (131.3 KB)
+[compress_assets] OK: chapter1-slide1.jpg (99.7 KB) -> chapter1-slide1.jpg (99.7 KB)
+[compress_assets] OK: chapter3-slide2.jpg (141.0 KB) -> chapter3-slide2.jpg (141.0 KB)
+[compress_assets] OK: ending2-slide1.jpg (93.0 KB) -> ending2-slide1.jpg (93.0 KB)
+[compress_assets] OK: prolog-slide4.jpg (107.2 KB) -> prolog-slide4.jpg (107.2 KB)
+[compress_assets] OK: prolog-slide3.jpg (118.3 KB) -> prolog-slide3.jpg (118.2 KB)
+[compress_assets] OK: chapter3-slide1.png (257.9 KB) -> chapter3-slide1.jpg (143.2 KB)
+[compress_assets] OK: ending3-slide1.jpg (117.1 KB) -> ending3-slide1.jpg (117.0 KB)
+[compress_assets] OK: chapter4-slide1.jpg (137.8 KB) -> chapter4-slide1.jpg (137.8 KB)
+[compress_assets] OK: chapter1-slide2.jpg (173.5 KB) -> chapter1-slide2.jpg (173.5 KB)
+[compress_assets] OK: ending4-slide1.jpg (153.4 KB) -> ending4-slide1.jpg (153.3 KB)
+[compress_assets] OK: chapter5-slide1.jpg (150.3 KB) -> chapter5-slide1.jpg (150.3 KB)
+[compress_assets] OK: chapter1-slide3.jpg (99.0 KB) -> chapter1-slide3.jpg (99.0 KB)
+[compress_assets] OK: prolog-slide1.jpg (134.4 KB) -> prolog-slide1.jpg (134.3 KB)
+[compress_assets] OK: ending5-slide1.jpg (131.6 KB) -> ending5-slide1.jpg (131.5 KB)
+[compress_assets] OK: chapter3-slide1.jpg (143.2 KB) -> chapter3-slide1.jpg (143.2 KB)
+[compress_assets] Selesai memproses 26 gambar cutscene.
+------------------------------------------------------------
+[compress_assets] RANGKUMAN KOMPRESI:
+[compress_assets]   Ukuran Awal  : 3.42 MB
+[compress_assets]   Ukuran Akhir : 3.31 MB
+[compress_assets]   Dihemat      : 115.4 KB (3.3%)
+------------------------------------------------------------
+[compress_assets] Selesai.

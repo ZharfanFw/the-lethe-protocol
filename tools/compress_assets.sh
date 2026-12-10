@@ -26,9 +26,23 @@ DRY_RUN=false
 DO_AUDIO=false
 DO_IMAGES=false
 
+TOTAL_BEFORE=0
+TOTAL_AFTER=0
+
 # Parameter kompresi
 OGG_QUALITY=4       # libvorbis VBR quality (0-10, 4 ≈ ~128 kbps, lossy)
 JPG_QUALITY=82      # JPEG quality (1-100, lossy, strip metadata)
+
+human_size() {
+    local bytes=$1
+    if (( bytes >= 1048576 )); then
+        awk "BEGIN {printf \"%.2f MB\", $bytes/1048576}"
+    elif (( bytes >= 1024 )); then
+        awk "BEGIN {printf \"%.1f KB\", $bytes/1024}"
+    else
+        echo "${bytes} B"
+    fi
+}
 
 usage() {
     grep '^#' "$0" | sed 's/^# \{0,1\}//'
@@ -55,11 +69,17 @@ compress_audio() {
     local count=0
     while IFS= read -r -d '' file; do
         local out="${file%.*}.ogg"
+        local before_sz
+        before_sz=$(stat -c%s "$file")
         if $DRY_RUN; then
             log "[DRY-RUN] ffmpeg -y -i \"$file\" -c:a libvorbis -q:a $OGG_QUALITY \"$out\""
         else
             ffmpeg -y -loglevel error -i "$file" -c:a libvorbis -q:a "$OGG_QUALITY" "$out"
-            log "OK: $(basename "$file") -> $(basename "$out")"
+            local after_sz
+            after_sz=$(stat -c%s "$out")
+            TOTAL_BEFORE=$((TOTAL_BEFORE + before_sz))
+            TOTAL_AFTER=$((TOTAL_AFTER + after_sz))
+            log "OK: $(basename "$file") ($(human_size "$before_sz")) -> $(basename "$out") ($(human_size "$after_sz"))"
         fi
         ((count++)) || true
     done < <(find "$AUDIO_DIR" -type f \( -iname "*.wav" -o -iname "*.mp3" \) -print0)
@@ -80,17 +100,41 @@ compress_images() {
     while IFS= read -r -d '' file; do
         local out="${file%.*}.jpg"
         local tmp="${file%.*}.tmp.jpg"
+        local before_sz
+        before_sz=$(stat -c%s "$file")
         if $DRY_RUN; then
             log "[DRY-RUN] $im_cmd \"$file\" -strip -quality $JPG_QUALITY \"$out\""
         else
             $im_cmd "$file" -strip -quality "$JPG_QUALITY" "$tmp"
             mv "$tmp" "$out"
-            log "OK: $(basename "$file") -> $(basename "$out")"
+            local after_sz
+            after_sz=$(stat -c%s "$out")
+            TOTAL_BEFORE=$((TOTAL_BEFORE + before_sz))
+            TOTAL_AFTER=$((TOTAL_AFTER + after_sz))
+            log "OK: $(basename "$file") ($(human_size "$before_sz")) -> $(basename "$out") ($(human_size "$after_sz"))"
         fi
         ((count++)) || true
     done < <(find "$CUTSCENE_DIR" -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) -print0)
 
     log "Selesai memproses $count gambar cutscene."
+}
+
+print_summary() {
+    if $DRY_RUN; then
+        log "Mode DRY-RUN selesai (tidak ada file yang diubah)."
+        return
+    fi
+    if (( TOTAL_BEFORE > 0 )); then
+        local saved=$((TOTAL_BEFORE - TOTAL_AFTER))
+        local pct
+        pct=$(awk "BEGIN {printf \"%.1f\", ($saved / $TOTAL_BEFORE) * 100}")
+        echo "------------------------------------------------------------"
+        log "RANGKUMAN KOMPRESI:"
+        log "  Ukuran Awal  : $(human_size "$TOTAL_BEFORE")"
+        log "  Ukuran Akhir : $(human_size "$TOTAL_AFTER")"
+        log "  Dihemat      : $(human_size "$saved") (${pct}%)"
+        echo "------------------------------------------------------------"
+    fi
 }
 
 if [[ $# -eq 0 ]]; then
@@ -114,4 +158,5 @@ done
 check_deps
 $DO_AUDIO && compress_audio
 $DO_IMAGES && compress_images
+print_summary
 log "Selesai."
