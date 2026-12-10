@@ -439,10 +439,17 @@ func _on_try_again_pressed() -> void:
 	combine_btn.disabled = false
 	for r in rows:
 		r.disabled = false
+	visible = false
 	if _game_over_panel:
 		_game_over_panel.visible = false
-	_update_hp_ui(false)
-	_refresh_ui()
+	get_tree().paused = false
+	var target_ch: int = maxi(1, GameManager.current_chapter)
+	var save_data: Dictionary = SaveManager.read_save_file(GameManager.current_slot)
+	if not save_data.is_empty():
+		var gs: Dictionary = save_data.get("game_state", {})
+		if int(gs.get("current_chapter", 0)) == target_ch:
+			GameManager.apply_save_data(save_data)
+	GameManager.advance_to_chapter(target_ch, false, true)
 
 func _on_main_menu_pressed() -> void:
 	AudioManager.play_ui_click()
