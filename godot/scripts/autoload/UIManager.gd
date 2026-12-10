@@ -12,6 +12,7 @@ var _travel_curtain_rect: ColorRect = null
 var _glitch_rect: ColorRect = null
 var _glitch_mat: ShaderMaterial = null
 var _glitch_tween: Tween = null
+var _fade_tween: Tween = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -92,9 +93,11 @@ func say(speaker: String, lines: Array) -> bool:
 func play_fade_transition(fade_out: bool, duration: float = 0.5) -> void:
 	if fade_rect == null:
 		return
-	var tween := create_tween()
-	tween.tween_property(fade_rect, "modulate:a", 1.0 if fade_out else 0.0, duration)
-	await tween.finished
+	if _fade_tween and _fade_tween.is_valid():
+		_fade_tween.kill()
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(fade_rect, "modulate:a", 1.0 if fade_out else 0.0, duration)
+	await _fade_tween.finished
 
 func fade_in(duration: float = 0.5) -> void:
 	if fade_rect == null:

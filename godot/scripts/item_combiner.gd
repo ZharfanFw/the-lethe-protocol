@@ -71,6 +71,8 @@ var base_scale: Vector2 = Vector2.ONE
 var anim_tween: Tween
 var is_animating := false
 var is_game_over := false
+var _game_over_panel: Control = null
+var _try_again_btn: Button = null
 
 func _ready() -> void:
 	visible = false
@@ -97,6 +99,7 @@ func _ready() -> void:
 	combine_btn.pressed.connect(_on_combine_pressed)
 	close_btn.pressed.connect(close_combiner)
 	
+	_build_game_over_ui()
 	_update_hp_ui(false)
 	_refresh_ui()
 
@@ -360,6 +363,95 @@ func _format_highlight_status(ready: bool) -> String:
 		return "[color=#00f0ff][SIAP SINTESIS][/color] %s + %s\n[color=#88d4e8]%s[/color]" % [name_a, name_b, cur_clue]
 	return "[color=#00f0ff][%s][/color]\n[color=#e8fcff]%s[/color]" % [cur_name, cur_clue]
 
+func _build_game_over_ui() -> void:
+	_game_over_panel = Control.new()
+	_game_over_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_game_over_panel.visible = false
+	add_child(_game_over_panel)
+
+	var backdrop := ColorRect.new()
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	backdrop.color = Color(0.02, 0.03, 0.05, 0.88)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	_game_over_panel.add_child(backdrop)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_game_over_panel.add_child(center)
+
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(300, 148)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.04, 0.09, 0.14, 0.98)
+	style.border_color = C_WARN
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(4)
+	style.set_content_margin_all(14)
+	card.add_theme_stylebox_override("panel", style)
+	center.add_child(card)
+
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 8)
+	card.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "GAME OVER"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 14)
+	title.add_theme_color_override("font_color", C_WARN)
+	vbox.add_child(title)
+
+	var sub := Label.new()
+	sub.text = "Integritas analisis habis (0/6 HP).\nSistem forensik terkunci sementara."
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_font_size_override("font_size", 7)
+	sub.add_theme_color_override("font_color", C_TEXT)
+	vbox.add_child(sub)
+
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 10)
+	vbox.add_child(btn_row)
+
+	_try_again_btn = Button.new()
+	_try_again_btn.text = "TRY AGAIN"
+	_try_again_btn.custom_minimum_size = Vector2(116, 26)
+	_try_again_btn.add_theme_font_size_override("font_size", 8)
+	UIManager.style_menu_button(_try_again_btn, true)
+	_try_again_btn.pressed.connect(_on_try_again_pressed)
+	btn_row.add_child(_try_again_btn)
+
+	var menu_btn := Button.new()
+	menu_btn.text = "GO TO MAIN MENU"
+	menu_btn.custom_minimum_size = Vector2(128, 26)
+	menu_btn.add_theme_font_size_override("font_size", 8)
+	UIManager.style_menu_button(menu_btn, false, true)
+	menu_btn.pressed.connect(_on_main_menu_pressed)
+	btn_row.add_child(menu_btn)
+
+func _on_try_again_pressed() -> void:
+	AudioManager.play_ui_click()
+	is_game_over = false
+	current_hp = max_hp
+	slot_a_idx = -1
+	slot_b_idx = -1
+	combine_btn.disabled = false
+	for r in rows:
+		r.disabled = false
+	if _game_over_panel:
+		_game_over_panel.visible = false
+	_update_hp_ui(false)
+	_refresh_ui()
+
+func _on_main_menu_pressed() -> void:
+	AudioManager.play_ui_click()
+	visible = false
+	if _game_over_panel:
+		_game_over_panel.visible = false
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/menu/main_menu.tscn")
+
 func _trigger_game_over() -> void:
 	is_game_over = true
 	combine_btn.disabled = true
@@ -370,6 +462,10 @@ func _trigger_game_over() -> void:
 	result_slot.self_modulate = C_WARN
 	for b in [beam_left, beam_right, beam_down]: b.color = C_WARN
 	status_text.text = "[color=#ff3366][GAME OVER - INTEGRITAS HABIS][/color]\nSistem forensik terkunci. Investigasi gagal."
+	if _game_over_panel:
+		_game_over_panel.visible = true
+	if _try_again_btn:
+		_try_again_btn.grab_focus()
 	investigation_failed.emit()
 
 func _on_combine_pressed() -> void:

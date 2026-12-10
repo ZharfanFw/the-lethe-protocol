@@ -14,6 +14,7 @@ var can_move: bool = true
 var _is_performing_action: bool = false
 var _was_moving: bool = false
 var _scale_tween: Tween
+var _walk_sfx_timer: float = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -91,27 +92,29 @@ func _connect_ui_signals(scene_node: Node) -> void:
 		if not nb.notebook_closed.is_connected(_on_dialogue_ended):
 			nb.notebook_closed.connect(_on_dialogue_ended)
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if _is_performing_action:
 		velocity = Vector2.ZERO
+		_walk_sfx_timer = 0.0
 		move_and_slide()
 		return
 	if not can_move:
 		velocity = Vector2.ZERO
+		_walk_sfx_timer = 0.0
 		_play_idle_animation()
 		move_and_slide()
 		return
 		
 	var input_vector := Vector2.ZERO
 	
-	# Support move actions, ui actions, and raw key checks for 100% reliability
-	if Input.is_action_pressed("move_right") or Input.is_action_pressed("ui_right") or Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+	# WASD movement only
+	if Input.is_action_pressed("move_right") or Input.is_key_pressed(KEY_D):
 		input_vector.x += 1.0
-	if Input.is_action_pressed("move_left") or Input.is_action_pressed("ui_left") or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+	if Input.is_action_pressed("move_left") or Input.is_key_pressed(KEY_A):
 		input_vector.x -= 1.0
-	if Input.is_action_pressed("move_down") or Input.is_action_pressed("ui_down") or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+	if Input.is_action_pressed("move_down") or Input.is_key_pressed(KEY_S):
 		input_vector.y += 1.0
-	if Input.is_action_pressed("move_up") or Input.is_action_pressed("ui_up") or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+	if Input.is_action_pressed("move_up") or Input.is_key_pressed(KEY_W):
 		input_vector.y -= 1.0
 	
 	if input_vector != Vector2.ZERO:
@@ -119,10 +122,16 @@ func _physics_process(_delta: float) -> void:
 		velocity = input_vector * speed
 		if not _was_moving:
 			_was_moving = true
+			_walk_sfx_timer = 0.0
 			_play_squash_stretch(Vector2(1.1, 0.9))
+		_walk_sfx_timer -= delta
+		if _walk_sfx_timer <= 0.0:
+			AudioManager.play_sfx(AudioManager.SFX_WALK)
+			_walk_sfx_timer = 0.34
 		_play_walk_animation(input_vector)
 	else:
 		velocity = Vector2.ZERO
+		_walk_sfx_timer = 0.0
 		if _was_moving:
 			_was_moving = false
 			_play_squash_stretch(Vector2(0.92, 1.08))

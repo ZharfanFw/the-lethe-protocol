@@ -6,11 +6,12 @@ extends Node2D
 
 func _ready() -> void:
 	GameManager.current_chapter = chapter_number
+	if check_suspicion_ending and GameManager.suspicion_meter >= 75:
+		_trigger_capture_ending.call_deferred()
+		return
 	AudioManager.play_bgm(AudioManager.BGM_TENSION if chapter_number >= 4 else AudioManager.BGM_INVESTIGATION)
 	UIManager.show_hud(true)
 	UIManager.fade_in(0.5)
-	if check_suspicion_ending and GameManager.suspicion_meter >= 75:
-		_trigger_capture_ending.call_deferred()
 
 func _trigger_capture_ending() -> void:
 	GameManager.set_flag("chapter_4_completed", true)

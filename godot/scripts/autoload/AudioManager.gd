@@ -16,6 +16,7 @@ const SFX_COMBINE_FAIL := "res://assets/audio/sfx/sfx_combine_fail.ogg"
 const SFX_DOOR := "res://assets/audio/sfx/sfx_door.ogg"
 const SFX_SCAN := "res://assets/audio/sfx/sfx_scan.ogg"
 const SFX_TEXT_BLIP := "res://assets/audio/sfx/sfx_text_blip.ogg"
+const SFX_WALK := "res://assets/audio/sfx/sfx_walk.ogg"
 
 const SFX_POOL_SIZE := 4
 
