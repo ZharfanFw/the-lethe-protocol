@@ -9,7 +9,12 @@ func _ready() -> void:
 	if check_suspicion_ending and GameManager.suspicion_meter >= 75:
 		_trigger_capture_ending.call_deferred()
 		return
-	AudioManager.play_bgm(AudioManager.BGM_TENSION if chapter_number >= 4 else AudioManager.BGM_INVESTIGATION)
+	var bgm_path: String = AudioManager.BGM_INVESTIGATION
+	if chapter_number >= 4:
+		bgm_path = AudioManager.BGM_TENSION
+	elif chapter_number in [1, 2]:
+		bgm_path = AudioManager.BGM_CHAPTER1_2
+	AudioManager.play_bgm(bgm_path)
 	UIManager.show_hud(true)
 	UIManager.fade_in(0.5)
 

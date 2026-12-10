@@ -1,6 +1,7 @@
 extends Node
 
 const BGM_MAIN_MENU := "res://assets/audio/bgm/bgm_main_menu.ogg"
+const BGM_CHAPTER1_2 := "res://assets/audio/bgm/bgm_chapter1_2.ogg"
 const BGM_INVESTIGATION := "res://assets/audio/bgm/bgm_investigation.ogg"
 const BGM_TENSION := "res://assets/audio/bgm/bgm_tension.ogg"
 const BGM_ENDING := "res://assets/audio/bgm/bgm_ending.ogg"
