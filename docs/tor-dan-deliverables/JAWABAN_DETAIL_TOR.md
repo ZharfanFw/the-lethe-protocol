@@ -92,6 +92,7 @@ Industri gim menuntut kolaborasi lintas disiplin antara desain narasi, grafika k
   - **5 BGM** (Stereo 112 kbps): `bgm_main_menu.ogg`, `bgm_chapter1_2.ogg`, `bgm_investigation.ogg`, `bgm_tension.ogg`, `bgm_ending.ogg`.
   - **12 SFX** (Mono 80 kbps + *trim* senyap): `sfx_ui_click.ogg`, `sfx_text_blip.ogg` (potongan pulsa 40ms), `sfx_walk.ogg`, `sfx_evidence_get.ogg`, `sfx_notebook_open/close.ogg`, `sfx_combiner_open/close.ogg`, `sfx_combine_success/fail.ogg`, `sfx_door.ogg`, `sfx_scan.ogg`.
 - **Manajemen Aset Multimedia:** Terstruktur per kategori di `godot/assets/{audio/bgm, audio/sfx, cutscenes, items, map, shaders, wallpaper}` dan dikelola terpusat oleh `AudioManager.gd` + `GameManager.gd`.
+- **Otomatisasi Kompresi (`tools/compress_assets.sh`):** Script Bash siap pakai untuk menjalankan ulang kompresi audio (`ffmpeg -c:a libvorbis -q:a 4` dari `.wav`/`.mp3` ke `.ogg`) dan gambar cutscene (`magick -strip -quality 82` ke `.jpg`), lengkap dengan mode `--dry-run`, `--audio`, `--images`, dan `--all`.
 - **Pelaporan Metrik (Before, After, Efisiensi %):** Tercantum lengkap per berkas pada tabel Bagian 3 di `docs/tor-dan-deliverables/LAPORAN_TEKNIS.md` (total awal 25 cutscene `53.253,9 KB` → `3.452,4 KB`, efisiensi **93,5%**).
 
 ---

@@ -58,6 +58,8 @@ Panduan bicara (*speaker notes*) untuk presentasi Capstone Kelompok 5 beserta pe
 2. **Kompresi Audio (BGM & SFX):**
    - Semua audio mentah (`.mp3`, `.wav`, `.mpeg`) dikonversi ke **Ogg Vorbis (`libvorbis`) 44.1 kHz**, yaitu kompresi **lossy berbasis model psikoakustik (MDCT)**.
    - **5 BGM** (termasuk musik khusus Chapter 1–2 `bgm_chapter1_2.ogg` & Chapter 3 `bgm_investigation.ogg`) disetel **Stereo 112 kbps**; **SFX** (termasuk `sfx_text_blip.ogg` 40ms dan `sfx_walk.ogg`) disetel **Mono 80 kbps** + pemangkasan jeda senyap agar super ringan.
+3. **Otomatisasi Script (`tools/compress_assets.sh`):**
+   - Tersedia *CLI tool* siap pakai di `tools/compress_assets.sh` untuk mereplikasi proses kompresi (`--audio` via `ffmpeg libvorbis`, `--images` via ImageMagick `-strip -quality 82`, dan `--dry-run` untuk simulasi tanpa menimpa file).
 
 ---
 
