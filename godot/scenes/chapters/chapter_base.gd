@@ -6,6 +6,7 @@ extends Node2D
 
 func _ready() -> void:
 	GameManager.current_chapter = chapter_number
+	AudioManager.play_bgm(AudioManager.BGM_TENSION if chapter_number >= 4 else AudioManager.BGM_INVESTIGATION)
 	UIManager.show_hud(true)
 	UIManager.fade_in(0.5)
 	if check_suspicion_ending and GameManager.suspicion_meter >= 75:
@@ -22,3 +23,11 @@ func _reparent_children_to_map(source_group: Node2D, map_node: Node) -> void:
 		child.reparent(map_node, false)
 		if child is Node2D:
 			child.visible = true
+
+func _ensure_interact_reach(target: Node2D, min_radius: float) -> void:
+	for child in target.get_children():
+		if child is CollisionShape2D and child.shape is CircleShape2D:
+			if child.shape.radius < min_radius:
+				var expanded := child.shape.duplicate() as CircleShape2D
+				expanded.radius = min_radius
+				child.shape = expanded

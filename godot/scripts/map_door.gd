@@ -47,4 +47,5 @@ func interact() -> void:
 	if not target_map.is_empty():
 		door_entered.emit(target_map, spawn_position)
 	else:
+		AudioManager.play_sfx(AudioManager.SFX_DOOR)
 		door_interacted.emit()

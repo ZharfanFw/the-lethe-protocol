@@ -53,8 +53,10 @@ func _ready() -> void:
 	nb_early._unhandled_input(ev_right)
 	assert(nb_early.tab == 2 and nb_early.items.is_empty(), "Profil tab must be empty initially!")
 	nb_early._unhandled_input(ev_right)
-	assert(nb_early.tab == 3 and nb_early.items.is_empty(), "Map tab must be empty initially!")
-	assert(not nb_early.target_pin.visible, "Map target pin must be hidden when no locations unlocked!")
+	assert(nb_early.tab == 3 and nb_early.items.size() == 1 and nb_early.items[0]["id"] == "ch1_apartment", "Map tab must show Apartemen Arthur upon entering apartment!")
+	assert(not nb_early.rows[0].get_node("Icon").visible, "Map tab list rows must hide left thumbnail icon just like Catatan!")
+	assert(nb_early.map_preview_rect != null and nb_early.map_preview_rect.texture != null and nb_early.map_preview_rect.texture.resource_path.ends_with("apartment_vance.png"), "Map tab must preview apartment_vance.png for Apartemen Arthur!")
+	assert(not nb_early.target_pin.visible and not nb_early.player_pin.visible, "WorldMap pins must remain hidden on per-map photo view!")
 	var ev_esc = InputEventKey.new()
 	ev_esc.pressed = true
 	ev_esc.keycode = KEY_ESCAPE
@@ -236,8 +238,11 @@ func _ready() -> void:
 			var full_blob := str(prof_entry["desc"]) + str(prof_entry["note"]) + str(prof_entry["extra"])
 			assert(not full_blob.contains("2068") and not full_blob.contains("Arsitek Kognitif") and not full_blob.contains("Dead Drop"), "Profile entries must not spoil plot twists!")
 		notebook._switch_tab(3)
-		assert(notebook.items.size() == 1 and notebook.items[0]["id"] == "ch1_subsector4", "Map tab must unlock Sub-Sektor 4 upon entering!")
-		assert(notebook.target_pin.visible, "Map target pin must appear when location is unlocked!")
+		assert(notebook.items.size() == 2, "Map tab must contain Apartemen Arthur & Sub-Sektor 4 after entering Sub-Sektor 4!")
+		assert(notebook.items[0]["id"] == "ch1_apartment" and notebook.items[1]["id"] == "ch1_subsector4", "Map items order must match Apartemen Arthur then Sub-Sektor 4!")
+		assert(not notebook.rows[0].get_node("Icon").visible and not notebook.rows[1].get_node("Icon").visible, "Map rows must show text only without left icon!")
+		notebook._select(1)
+		assert(notebook.map_preview_rect != null and notebook.map_preview_rect.texture.resource_path.ends_with("subsector4_office.png"), "Selecting Sub-Sektor 4 must display subsector4_office.png!")
 		for map_entry in notebook.db[3]:
 			var map_blob := str(map_entry["desc"]) + str(map_entry["info"])
 			assert(not map_blob.contains("kretek") and not map_blob.contains("Laci 884-B") and not map_blob.contains("Master Override Key"), "Map entries must not spoil exact evidence!")
@@ -247,7 +252,12 @@ func _ready() -> void:
 	
 	# 10. Move to Warehouse & Collect Evidence103 & check Synthesis Tutorial
 	ch1.world._load_map("ch1_warehouse", Vector2(56, 260))
-	await get_tree().create_timer(0.2).timeout
+	await get_tree().create_timer(0.25).timeout
+	var wh_prescott = ch1.find_child("NPCPrescottWarehouse", true, false)
+	assert(wh_prescott != null, "NPCPrescottWarehouse must exist in warehouse!")
+	var start_x: float = wh_prescott.position.x
+	await get_tree().create_timer(0.25).timeout
+	assert(wh_prescott.position.x > start_x, "Warehouse Prescott must actively patrol in short range!")
 	var evid103 = ch1.find_child("Evidence103", true, false)
 	assert(evid103 != null, "Evidence103 must exist!")
 	evid103.player_in_zone = true

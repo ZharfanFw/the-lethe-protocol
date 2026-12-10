@@ -93,5 +93,32 @@ func _ready() -> void:
 	assert(GameManager.saved_map_id == "indoor")
 	SaveManager.delete_save(2)
 
+	# Verify all BGM and SFX audio assets exist and play via AudioManager
+	for bgm_path in [
+		AudioManager.BGM_MAIN_MENU,
+		AudioManager.BGM_INVESTIGATION,
+		AudioManager.BGM_TENSION,
+		AudioManager.BGM_ENDING,
+	]:
+		assert(ResourceLoader.exists(bgm_path), "Missing BGM: " + bgm_path)
+		AudioManager.play_bgm(bgm_path)
+		assert(AudioManager._bgm_player.stream is AudioStreamOggVorbis and AudioManager._bgm_player.stream.loop == true, "BGM must loop seamlessly: " + bgm_path)
+	AudioManager.stop_bgm()
+
+	for sfx_path in [
+		AudioManager.SFX_UI_CLICK,
+		AudioManager.SFX_EVIDENCE_GET,
+		AudioManager.SFX_NOTEBOOK_OPEN,
+		AudioManager.SFX_NOTEBOOK_CLOSE,
+		AudioManager.SFX_COMBINER_OPEN,
+		AudioManager.SFX_COMBINER_CLOSE,
+		AudioManager.SFX_COMBINE_SUCCESS,
+		AudioManager.SFX_COMBINE_FAIL,
+		AudioManager.SFX_DOOR,
+		AudioManager.SFX_SCAN,
+	]:
+		assert(ResourceLoader.exists(sfx_path), "Missing SFX: " + sfx_path)
+		AudioManager.play_sfx(sfx_path)
+
 	print("SMOKE_TEST_DONE")
 	get_tree().quit()

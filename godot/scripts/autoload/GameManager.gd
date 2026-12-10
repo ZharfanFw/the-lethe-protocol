@@ -68,7 +68,7 @@ const KNOWN_ITEMS: Dictionary = {
 	"EVID-COMB-102": {
 		"name": "Dekripsi Identitas Sparrow",
 		"category": "Deduksi / Identitas",
-		"desc": "Testimoni Miller dan coretan fosfor T-CORE mengonfirmasi buronan Sparrow adalah Colin Ward. Uji temuan T-CORE ini dengan log pembobolan Deep Vault."
+		"desc": "Kesaksian Miller dan coretan ventilasi membuktikan bahwa pemasok bernama Colin Ward adalah buronan 'SPARROW' yang meninggalkan jejak arsitektur T-CORE."
 	},
 	"EVID-COMB-201": {
 		"name": "Protokol Jayabaya Rancangan Arthur",
@@ -83,12 +83,12 @@ const KNOWN_ITEMS: Dictionary = {
 	"EVID-COMB-301": {
 		"name": "Kunci Enkripsi Ukiran Edward",
 		"category": "Deduksi / Artefak",
-		"desc": "Pola aksara Nusantara pada ukiran kayu Edward Vance dan rekaman Arthur adalah kunci dekripsi logika Protokol Jayabaya—satukan dengan modul fisik Garrick Shaw."
+		"desc": "Pola aksara pada ukiran kayu Edward Vance telah terdekripsi menjadi kunci logika digital Protokol Jayabaya—namun baru berupa kode pasif tanpa perangkat modul fisiknya."
 	},
 	"EVID-COMB-302": {
 		"name": "Blueprint Master Override Key",
 		"category": "Deduksi / Perakitan",
-		"desc": "Kunci enkripsi ukiran Edward yang sudah didekripsi dan tabung titanium Shaw harus disatukan di konsol kuantum kantor Graves."
+		"desc": "Rancangan lengkap Master Override Key yang terbentuk dari kunci logika Protokol Jayabaya dan modul titanium Dead Drop #2—siap dicetak di konsol kantor Graves."
 	},
 	"EVID-COMB-401": {
 		"name": "Motif Tirani The Registry",
@@ -239,6 +239,7 @@ func add_evidence(evidence_id: String) -> bool:
 	if evidence_id.is_empty() or collected_evidence.has(evidence_id):
 		return false
 	collected_evidence.append(evidence_id)
+	AudioManager.play_sfx(AudioManager.SFX_EVIDENCE_GET)
 	inventory_updated.emit()
 	return true
 

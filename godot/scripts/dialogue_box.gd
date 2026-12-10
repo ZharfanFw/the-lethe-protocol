@@ -44,6 +44,8 @@ var arrow_tween: Tween
 var base_container_pos: Vector2
 var ui_small: bool = false
 var showing_cutscene_image: bool = false
+var _typing_total_chars: int = 0
+var _last_blip_step: int = -1
 var _cutscene_overlay: Control = null
 var _cutscene_texture_rect: TextureRect = null
 var _cutscene_caption_label: Label = null
@@ -73,6 +75,18 @@ func _ready() -> void:
 
 	if is_inside_tree() and get_tree():
 		await get_tree().process_frame
+
+func _process(_delta: float) -> void:
+	if is_typing and visible and dialogue_text and _typing_total_chars > 0:
+		var shown_chars: int = int(floor(dialogue_text.visible_ratio * float(_typing_total_chars)))
+		var step: int = shown_chars / 2
+		if step > _last_blip_step and shown_chars > 0:
+			_last_blip_step = step
+			var parsed := dialogue_text.get_parsed_text()
+			if not parsed.is_empty():
+				var ch := parsed.substr(clampi(shown_chars - 1, 0, parsed.length() - 1), 1)
+				if not ch.strip_edges().is_empty():
+					AudioManager.play_sfx(AudioManager.SFX_TEXT_BLIP)
 
 func _ensure_node_references() -> void:
 	if not main_container:
@@ -361,6 +375,8 @@ func _show_next_line() -> void:
 		is_typing = true
 
 		var total_chars: int = dialogue_text.get_total_character_count()
+		_typing_total_chars = total_chars
+		_last_blip_step = -1
 		var duration: float = max(0.1, total_chars * typing_speed)
 
 		if typing_tween:
@@ -382,6 +398,7 @@ func _play_shake_effect() -> void:
 	shake_tween.tween_property(main_container, "position:x", base_container_pos.x, 0.04)
 
 func _finish_typing_immediately() -> void:
+	_typing_total_chars = 0
 	if typing_tween and typing_tween.is_valid():
 		typing_tween.kill()
 		typing_tween = null
@@ -391,6 +408,7 @@ func _finish_typing_immediately() -> void:
 	_on_typing_finished(current_active_line)
 
 func _on_typing_finished(current_line: Dictionary) -> void:
+	_typing_total_chars = 0
 	is_typing = false
 	if current_line.has("choices") and not current_line["choices"].is_empty():
 		_show_choices(current_line["choices"])
@@ -454,6 +472,7 @@ func _show_choices(choices: Array) -> void:
 		buttons[0].grab_focus()
 
 func _on_choice_clicked(index: int, text: String) -> void:
+	AudioManager.play_ui_click()
 	waiting_for_choice = false
 	var chosen_data: Variant = _active_choices[index] if index >= 0 and index < _active_choices.size() else null
 	_active_choices.clear()
@@ -559,3 +578,13 @@ func _hide_inline_cutscene() -> void:
 		_cutscene_overlay.visible = false
 	if main_container:
 		main_container.visible = true
+
+func _exit_tree() -> void:
+	if typing_tween and typing_tween.is_valid():
+		typing_tween.kill()
+	typing_tween = null
+	if arrow_tween and arrow_tween.is_valid():
+		arrow_tween.kill()
+	arrow_tween = null
+	if _cutscene_texture_rect:
+		_cutscene_texture_rect.texture = null

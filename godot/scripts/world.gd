@@ -172,6 +172,7 @@ func _on_door_entered(target_map: String, spawn_position: Vector2) -> void:
 	if transitioning or not MAPS.has(target_map):
 		return
 	transitioning = true
+	AudioManager.play_sfx(AudioManager.SFX_DOOR)
 	player.can_move = false
 	await _set_fade(1.0, 0.15)
 	_load_map(target_map, spawn_position)

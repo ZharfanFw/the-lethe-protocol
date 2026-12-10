@@ -17,6 +17,9 @@ extends StaticBody2D
 @export var quest_required_evidence: Array[String] = []
 @export var quest_missing_req_lines: Array[String] = []
 @export var quest_cutscene_id: String = ""
+@export var patrol_offset: Vector2 = Vector2.ZERO
+@export var patrol_speed: float = 24.0
+@export var patrol_pause: float = 1.4
 
 @onready var prompt_label: Label = $PromptLabel
 @onready var interaction_area: Area2D = $InteractionArea
@@ -27,6 +30,11 @@ var player_in_range: bool = false
 var dialogue_box: CanvasLayer = null
 var player_ref: Node2D = null
 var is_talking: bool = false
+var _patrol_origin: Vector2 = Vector2.ZERO
+var _patrol_to_end: bool = true
+var _patrol_wait: float = 0.0
+var _walk_bob_t: float = 0.0
+var _base_sprite_pos: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	if not prompt_label:
@@ -38,6 +46,7 @@ func _ready() -> void:
 	if not animated_sprite:
 		animated_sprite = get_node_or_null("AnimatedSprite2D")
 	if animated_sprite:
+		_base_sprite_pos = animated_sprite.position
 		if sprite_frames:
 			animated_sprite.sprite_frames = sprite_frames
 		animated_sprite.scale = sprite_scale
@@ -51,6 +60,9 @@ func _ready() -> void:
 			elif animated_sprite.sprite_frames.has_animation(&"idle"):
 				animated_sprite.play(&"idle")
 	
+	_patrol_origin = position
+	set_process(patrol_offset.length() > 1.0)
+	
 	if not interaction_area:
 		interaction_area = get_node_or_null("InteractionArea")
 	if interaction_area:
@@ -60,6 +72,53 @@ func _ready() -> void:
 			interaction_area.body_exited.connect(_on_body_exited)
 	
 	_get_dialogue_box()
+
+func _process(delta: float) -> void:
+	if patrol_offset.length() <= 1.0 or _is_corpse_state():
+		return
+	var dlg := _get_dialogue_box()
+	if is_talking or player_in_range or (dlg and dlg.is_active):
+		_reset_patrol_idle()
+		return
+	if _patrol_wait > 0.0:
+		_patrol_wait -= delta
+		_reset_patrol_idle()
+		return
+	var target: Vector2 = _patrol_origin + patrol_offset if _patrol_to_end else _patrol_origin
+	var diff: Vector2 = target - position
+	var dist: float = diff.length()
+	if dist <= 1.5:
+		position = target
+		_patrol_to_end = not _patrol_to_end
+		_patrol_wait = patrol_pause
+		_reset_patrol_idle()
+		return
+	var step := diff.normalized() * patrol_speed * delta
+	position += step if step.length() < dist else diff
+	_play_move_anim(diff)
+	if animated_sprite:
+		_walk_bob_t += delta * 10.0
+		animated_sprite.position = _base_sprite_pos + Vector2(0, -absf(sin(_walk_bob_t)) * 1.4)
+
+func _reset_patrol_idle() -> void:
+	if animated_sprite:
+		animated_sprite.position = _base_sprite_pos
+	if player_in_range and player_ref:
+		face_target(player_ref.global_position)
+	else:
+		_face_front()
+
+func _play_move_anim(dir: Vector2) -> void:
+	if absf(dir.x) >= absf(dir.y):
+		if dir.x >= 0.0:
+			_play_direction(&"walk_right", &"idle_right")
+		else:
+			_play_direction(&"walk_left", &"idle_left")
+	else:
+		if dir.y >= 0.0:
+			_play_direction(&"walk_down", &"idle_down")
+		else:
+			_play_direction(&"walk_up", &"idle_up")
 
 func _get_dialogue_box() -> CanvasLayer:
 	if dialogue_box and is_instance_valid(dialogue_box):

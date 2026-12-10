@@ -34,6 +34,7 @@ var tex := {
 }
 var default_icon := preload("res://icon.svg")
 var custom_map_image: Texture2D = preload("res://assets/WorldMap.png")
+var _map_tex_cache: Dictionary = {}
 const PROFILE_SPRITE_FRAMES := {
 	"lucian": "res://characters/npcs/lucian/lucian_sprite_frames.tres",
 	"prescott": "res://characters/npcs/prescott/prescott_sprite_frames.tres",
@@ -193,34 +194,70 @@ var db := {
 			"extra": "[color=#ff66aa][b][KETERKAITAN KASUS][/b][/color]\n• Mengaku hanya disuruh mengambil kaset di area gudang lama.\n• Tampak ketakutan dan tidak mengerti bobot pelanggaran yang dituduhkan."
 		}
 	],
-	3: [ # PETA (Titik Lokasi Penting & Investigasi Lapangan)
+	3: [ # PETA (Daftar Area Investigasi & Foto Map Masing-Masing)
+		{
+			"id": "ch1_apartment",
+			"name": "Apartemen Arthur", "qty": "Hunian",
+			"map_image": "res://assets/map/apartment_vance.png",
+			"desc": "Kamar kapsul dinas Unit V-09 milik Arthur Vance di menara residensial Concord.",
+			"pos": Vector2(84, 108),
+			"info": "[color=#00f0ff][b]APARTEMEN ARTHUR[/b][/color]\nHunian kapsul dinas Unit V-09 dilengkapi cermin biometrik & meja penyimpanan."
+		},
 		{
 			"id": "ch1_subsector4",
 			"name": "Sub-Sektor 4", "qty": "Distrik",
-			"desc": "Kawasan industri padat jelaga dan pipa uap.\nArea pos pemeriksaan awal & gudang tua.",
+			"map_image": "res://assets/map/subsector4_office.png",
+			"desc": "Pos pemeriksaan distrik buruh industri penuh pipa uap dan jelaga.",
 			"pos": Vector2(99, 125),
-			"info": "[color=#00f0ff][b]AREA INVESTIGASI[/b][/color]\nPos pemeriksaan penuh pengawasan dan blok\ngudang suku cadang yang lama terbengkalai."
+			"info": "[color=#00f0ff][b]POS SUB-SEKTOR 4[/b][/color]\nPos pemeriksaan penuh pengawasan dan ruang interogasi awal tahanan distrik."
+		},
+		{
+			"id": "ch1_warehouse",
+			"name": "Gudang Sub-Sektor 4", "qty": "Gudang",
+			"map_image": "res://assets/map/subsector4_warehouse.png",
+			"desc": "Blok gudang suku cadang tua yang disabotase di bawah guyuran hujan asam.",
+			"pos": Vector2(126, 148),
+			"info": "[color=#ffd500][b]GUDANG SUKU CADANG[/b][/color]\nGudang terbengkalai dengan generator rusak dan jalur ventilasi berjelaga."
+		},
+		{
+			"id": "indoor",
+			"name": "Kantor Whitehall Lt. 80", "qty": "Menara",
+			"map_image": "res://assets/map/indoor_office.png",
+			"desc": "Ruang kerja eksekutif Direktur Lucian Graves di puncak Whitehall Complex.",
+			"pos": Vector2(280, 152),
+			"info": "[color=#ffd500][b]WHITEHALL LT. 80[/b][/color]\nRuang kendali obsidian Direktur Graves lengkap dengan terminal proyeksi server."
 		},
 		{
 			"id": "ch2_dock",
 			"name": "Dok Whitehall Bawah", "qty": "Kanal",
-			"desc": "Dermaga kargo bawah tanah yang lembap dan\njauh dari sorotan kamera distrik pusat.",
+			"map_image": "res://assets/map/ch2_tactical_van.png",
+			"desc": "Dermaga kargo bawah tanah dan van komando taktis Unit V-09.",
 			"pos": Vector2(255, 53),
-			"info": "[color=#ffd500][b]PETUNJUK LOKASI[/b][/color]\nJalur perairan gelap yang kerap dipakai untuk\npergerakan diam-diam menembus batas sektor."
+			"info": "[color=#ffd500][b]DOK WHITEHALL BAWAH[/b][/color]\nJalur perairan gelap tempat parkir van taktis interogasi di bawah kompleks biro."
 		},
 		{
 			"id": "ch3_sector0",
 			"name": "Arsip Sektor 0", "qty": "Bunker",
-			"desc": "Bunker arsip fisik lama di bawah gedung biro\ndengan akses terbatas dan sensor keamanan.",
+			"map_image": "res://assets/map/ch3_sector0.png",
+			"desc": "Bunker arsip fisik bawah tanah dengan patroli drone sensor.",
 			"pos": Vector2(57, 202),
-			"info": "[color=#ffd500][b]PETUNJUK LOKASI[/b][/color]\nMenyimpan berkas fisik pra-restrukturisasi yang\ntidak tercatat di jaringan digital pusat."
+			"info": "[color=#ffd500][b]ARSIP SEKTOR 0[/b][/color]\nMenyimpan lemari besi arsip pra-restrukturisasi di bawah penjagaan drone keamanan."
+		},
+		{
+			"id": "ch3_undercity",
+			"name": "Stasiun Maglev Undercity", "qty": "Bawah Tanah",
+			"map_image": "res://assets/map/ch3_undercity.png",
+			"desc": "Stasiun kereta maglev tua terbengkalai di bawah kota Concord.",
+			"pos": Vector2(150, 214),
+			"info": "[color=#ffd500][b]STASIUN UNDERCITY[/b][/color]\nPeron kereta bawah tanah reyot tempat bentrokan pasukan biro dan sel perlawanan."
 		},
 		{
 			"id": "ch4_office_top",
 			"name": "Menara Whitehall Lt. 80", "qty": "Puncak",
-			"desc": "Puncak Menara Eksekutif The Registry.\nPusat kendali administratif Distrik Concord.",
+			"map_image": "res://assets/map/indoor_office.png",
+			"desc": "Puncak Menara Eksekutif The Registry saat malam infiltrasi badai petir.",
 			"pos": Vector2(290, 160),
-			"info": "[color=#ffd500][b]PETUNJUK LOKASI[/b][/color]\nAkses hanya dibuka bagi pejabat teras; segala\nkeputusan akhir biro bermula dari lantai ini."
+			"info": "[color=#ffd500][b]INFILTRASI LT. 80[/b][/color]\nAkses eksekutif puncak menara tempat server utama The Registry dikendalikan."
 		}
 	]
 }
@@ -242,6 +279,7 @@ var note_lbl: RichTextLabel
 var extra_box: NinePatchRect
 var extra_lbl: RichTextLabel
 var map_panel: NinePatchRect
+var map_preview_rect: TextureRect
 var target_pin: ColorRect
 var target_lbl: Label
 var player_pin: ColorRect
@@ -311,6 +349,7 @@ func _process(_d: float) -> void:
 func open_notebook() -> void:
 	if visible and not book_closing:
 		return
+	AudioManager.play_sfx(AudioManager.SFX_NOTEBOOK_OPEN)
 	book_closing = false
 	visible = true
 	_update_layout()
@@ -333,6 +372,7 @@ func open_notebook() -> void:
 func close_notebook() -> void:
 	if book_closing:
 		return
+	AudioManager.play_sfx(AudioManager.SFX_NOTEBOOK_CLOSE)
 	book_closing = true
 	if book_tween and book_tween.is_valid(): book_tween.kill()
 	book_animating = true
@@ -379,7 +419,10 @@ func _build_decorations() -> void:
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		t.add_child(l)
 		l.size = Vector2(74, 60)
-		t.pressed.connect(func(): _switch_tab(i))
+		t.pressed.connect(func():
+			AudioManager.play_ui_click()
+			_switch_tab(i)
+		)
 		
 		var d := ColorRect.new()
 		d.size = Vector2(8, 8); d.position = Vector2(184 + i * 14, 76); d.color = C_CYAN if i == 0 else C_DIM
@@ -471,7 +514,11 @@ func _generate_rows() -> void:
 		ql.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		
 		btn.add_child(ic); btn.add_child(nl); btn.add_child(ql)
-		btn.pressed.connect(func(): if scroll_off + i < items.size(): _select(scroll_off + i))
+		btn.pressed.connect(func():
+			if scroll_off + i < items.size():
+				AudioManager.play_ui_click()
+				_select(scroll_off + i)
+		)
 		item_list.add_child(btn); rows.append(btn)
 	
 	var sb := StyleBoxFlat.new()
@@ -501,8 +548,13 @@ func _build_map_panel() -> void:
 	
 	if custom_map_image:
 		var img := TextureRect.new()
-		img.set_anchors_preset(Control.PRESET_FULL_RECT); img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; img.texture = custom_map_image
+		img.set_anchors_preset(Control.PRESET_FULL_RECT)
+		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		img.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		img.texture = custom_map_image
 		scr.add_child(img)
+		map_preview_rect = img
 	else:
 		for x in range(0, 360, 32):
 			var vl := ColorRect.new(); vl.color = Color(0, 0.9, 1, 0.14); vl.position = Vector2(x, 0); vl.size = Vector2(1, 250); scr.add_child(vl)
@@ -511,11 +563,11 @@ func _build_map_panel() -> void:
 		var rv := ColorRect.new(); rv.color = Color(0, 0.65, 0.95, 0.35); rv.position = Vector2(215, 0); rv.size = Vector2(22, 250); scr.add_child(rv)
 		var rd := ColorRect.new(); rd.color = Color(0, 0.94, 1, 0.25); rd.position = Vector2(35, 132); rd.size = Vector2(285, 8); scr.add_child(rd)
 	
-	player_pin = ColorRect.new(); player_pin.color = Color("#00ff88"); player_pin.size = Vector2(12, 12); player_pin.position = Vector2(109, 159); scr.add_child(player_pin)
+	player_pin = ColorRect.new(); player_pin.color = Color("#00ff88"); player_pin.size = Vector2(12, 12); player_pin.position = Vector2(109, 159); player_pin.visible = false; scr.add_child(player_pin)
 	var pl := Label.new(); pl.text = "KAMU"; pl.add_theme_color_override("font_color", Color("#00ff88")); pl.add_theme_font_size_override("font_size", 8); player_pin.add_child(pl)
 	pl.reset_size(); pl.position = Vector2((12.0 - pl.size.x) * 0.5, 14.0)
 	
-	target_pin = ColorRect.new(); target_pin.color = Color("#ffd500"); target_pin.size = Vector2(14, 14); scr.add_child(target_pin)
+	target_pin = ColorRect.new(); target_pin.color = Color("#ffd500"); target_pin.size = Vector2(14, 14); target_pin.visible = false; scr.add_child(target_pin)
 	target_lbl = Label.new(); target_lbl.position = Vector2(-18, -14); target_lbl.add_theme_color_override("font_color", Color("#ffd500")); target_lbl.add_theme_font_size_override("font_size", 8); target_pin.add_child(target_lbl)
 	
 	map_info_lbl = RichTextLabel.new(); map_info_lbl.bbcode_enabled = true; map_info_lbl.position = Vector2(12, 272); map_info_lbl.size = Vector2(350, 92)
@@ -582,12 +634,9 @@ func _switch_tab(t: int) -> void:
 				map_items.append(m)
 		items = map_items
 		if player_pin:
-			var pin_coords := Vector2(99, 125)
-			match GameManager.current_chapter:
-				2: pin_coords = Vector2(255, 53)
-				3: pin_coords = Vector2(57, 202)
-				4, 5: pin_coords = Vector2(290, 160)
-			player_pin.position = pin_coords
+			player_pin.visible = false
+		if target_pin:
+			target_pin.visible = false
 	scroll_off = 0
 	_select(0)
 
@@ -605,6 +654,8 @@ func _select(i: int) -> void:
 			for n in [preview_frame, detail_box, note_box, extra_box]:
 				if n: n.visible = false
 			if target_pin: target_pin.visible = false
+			if player_pin: player_pin.visible = false
+			if map_preview_rect: map_preview_rect.texture = custom_map_image
 			if map_info_lbl:
 				map_info_lbl.text = "[color=#88d4e8]Belum ada lokasi investigasi yang tercatat.\nArea distrik baru akan muncul saat kamu mengunjunginya.[/color]"
 			return
@@ -635,7 +686,9 @@ func _select(i: int) -> void:
 	for n in [detail_box, note_box, extra_box]:
 		if n: n.visible = not is_map
 	if is_map and target_pin:
-		target_pin.visible = true
+		target_pin.visible = false
+	if is_map and player_pin:
+		player_pin.visible = false
 	if not is_map and detail_box:
 		detail_box.position = Vector2(22, 24) if hide_preview else Vector2(136, 24)
 		detail_box.size = Vector2(374, 130) if hide_preview else Vector2(260, 130)
@@ -645,11 +698,12 @@ func _select(i: int) -> void:
 	if idx < scroll_off: scroll_off = idx
 	elif idx >= scroll_off + 6: scroll_off = idx - 5
 	
+	var hide_row_icon: bool = tab in [1, 3]
 	for r_i in range(6):
 		var d_i := scroll_off + r_i; var r := rows[r_i]
 		r.visible = d_i < items.size()
 		var row_icon := r.get_node("Icon") as TextureRect
-		var show_row_icon: bool = (d_i < items.size()) and (tab != 1)
+		var show_row_icon: bool = (d_i < items.size()) and (not hide_row_icon)
 		row_icon.visible = show_row_icon
 		row_icon.texture = _get_item_icon(items[d_i]) if show_row_icon else null
 		row_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -659,7 +713,7 @@ func _select(i: int) -> void:
 		var qty_txt: String = items[d_i]["qty"] if d_i < items.size() else ""
 		name_lbl.text = items[d_i]["name"] if d_i < items.size() else ""
 		qty_lbl.text = qty_txt
-		if tab == 1:
+		if hide_row_icon:
 			name_lbl.position = Vector2(14, 11 if qty_txt.is_empty() else 2)
 			name_lbl.size = Vector2(326, 24)
 			qty_lbl.position = Vector2(14, 23)
@@ -680,11 +734,8 @@ func _select(i: int) -> void:
 	
 	var it: Dictionary = items[idx]
 	if tab == 3:
-		if target_pin: target_pin.position = it["pos"] - Vector2(7, 7)
-		if target_lbl:
-			target_lbl.text = it["name"]
-			target_lbl.reset_size()
-			target_lbl.position = Vector2((14.0 - target_lbl.size.x) * 0.5, -14.0)
+		if map_preview_rect:
+			map_preview_rect.texture = _get_map_preview_texture(it)
 		if map_info_lbl: map_info_lbl.text = it["info"]
 	else:
 		if preview_icon:
@@ -704,8 +755,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 		
 	if not visible: return
-	if e.is_action_pressed("ui_right"): get_viewport().set_input_as_handled(); _switch_tab((tab + 1) % 4); return
-	elif e.is_action_pressed("ui_left"): get_viewport().set_input_as_handled(); _switch_tab((tab - 1 + 4) % 4); return
+	if e.is_action_pressed("ui_right"): get_viewport().set_input_as_handled(); AudioManager.play_ui_click(); _switch_tab((tab + 1) % 4); return
+	elif e.is_action_pressed("ui_left"): get_viewport().set_input_as_handled(); AudioManager.play_ui_click(); _switch_tab((tab - 1 + 4) % 4); return
 	elif e.is_action_pressed("ui_cancel") or (e is InputEventKey and e.is_pressed() and not e.is_echo() and e.keycode == KEY_ESCAPE):
 		get_viewport().set_input_as_handled(); close_notebook(); return
 
@@ -716,6 +767,18 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled(); _select(idx + (1 if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1))
 	elif e.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled(); item_used.emit(items[idx])
+
+func _get_map_preview_texture(it: Dictionary) -> Texture2D:
+	var path: String = str(it.get("map_image", ""))
+	if not path.is_empty():
+		if _map_tex_cache.has(path):
+			return _map_tex_cache[path] as Texture2D
+		if ResourceLoader.exists(path):
+			var loaded := load(path) as Texture2D
+			if loaded:
+				_map_tex_cache[path] = loaded
+				return loaded
+	return custom_map_image
 
 func _get_item_icon(it: Dictionary) -> Texture2D:
 	if tab == 2:
@@ -764,3 +827,11 @@ func _get_profile_portrait(profile_id: String) -> Texture2D:
 	atlas.region = Rect2(crop_x, crop_y, crop_w, crop_h)
 	_portrait_cache[profile_id] = atlas
 	return atlas
+
+func _exit_tree() -> void:
+	if book_tween and book_tween.is_valid():
+		book_tween.kill()
+	book_tween = null
+	_portrait_cache.clear()
+	_map_tex_cache.clear()
+	custom_map_image = null

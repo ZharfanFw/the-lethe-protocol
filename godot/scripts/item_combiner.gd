@@ -46,11 +46,11 @@ var inventory: Array[Dictionary] = [
 
 var recipes: Array[Dictionary] = [
 	{"a": "EVID-103", "b": "EVID-105", "result": {"id": "EVID-COMB-101", "name": "Rute Selundupan Colin", "qty": 1, "icon": preload("res://icon.svg"), "desc": "Puntung kretek Black Clove dan peta rute dok membuktikan jalur pelarian Colin Ward ke batas air!"}},
-	{"a": "EVID-102", "b": "EVID-104", "result": {"id": "EVID-COMB-102", "name": "Dekripsi Identitas Sparrow", "qty": 1, "icon": preload("res://icon.svg"), "desc": "Testimoni saksi dan coretan T-CORE mengonfirmasi Sparrow adalah Colin Ward. Hubungkan deduksi T-CORE ini dengan log pembobolan Deep Vault."}},
+	{"a": "EVID-102", "b": "EVID-104", "result": {"id": "EVID-COMB-102", "name": "Dekripsi Identitas Sparrow", "qty": 1, "icon": preload("res://icon.svg"), "desc": "Kesaksian saksi dan coretan ventilasi mengonfirmasi buronan 'SPARROW' adalah Colin Ward yang memakai arsitektur T-CORE."}},
 	{"a": "EVID-COMB-102", "b": "EVID-201", "result": {"id": "EVID-COMB-201", "name": "Protokol Jayabaya Rancangan Arthur", "qty": 1, "icon": preload("res://icon.svg"), "desc": "Deduksi T-CORE Sparrow dan Log Vance-Cipher Rev3 membuktikan Protokol Jayabaya adalah pintu belakang buatan Arthur sendiri."}},
 	{"a": "EVID-203", "b": "EVID-204", "result": {"id": "EVID-COMB-202", "name": "Brankas Rahasia Sektor 0", "qty": 1, "icon": preload("res://icon.svg"), "desc": "Wasiat sandi Colin dan goresan darah kaca van membuka koordinat Laci 884-B di Arsip Sektor 0 dengan kombinasi 5 digit: 1-2-0-9-4."}},
-	{"a": "EVID-301", "b": "EVID-302", "result": {"id": "EVID-COMB-301", "name": "Kunci Enkripsi Ukiran Edward", "qty": 1, "icon": preload("res://icon.svg"), "desc": "Pola aksara Nusantara pada ukiran kayu Edward Vance dan rekaman Arthur adalah kunci logika Protokol Jayabaya—satukan dengan modul fisik Garrick Shaw."}},
-	{"a": "EVID-COMB-301", "b": "EVID-303", "result": {"id": "EVID-COMB-302", "name": "Blueprint Master Override Key", "qty": 1, "icon": preload("res://icon.svg"), "desc": "Kunci enkripsi ukiran Edward yang sudah didekripsi dan tabung titanium Shaw harus disatukan di konsol kuantum kantor Graves."}},
+	{"a": "EVID-301", "b": "EVID-302", "result": {"id": "EVID-COMB-301", "name": "Kunci Enkripsi Ukiran Edward", "qty": 1, "icon": preload("res://icon.svg"), "desc": "Pola aksara Nusantara pada ukiran kayu Edward Vance telah terdekripsi menjadi kunci logika Protokol Jayabaya—kode pasif tanpa modul fisiknya."}},
+	{"a": "EVID-COMB-301", "b": "EVID-303", "result": {"id": "EVID-COMB-302", "name": "Blueprint Master Override Key", "qty": 1, "icon": preload("res://icon.svg"), "desc": "Rancangan Master Override Key lengkap dari kunci logika Protokol Jayabaya dan tabung titanium Dead Drop #2—siap dicetak di konsol kantor Graves."}},
 	{"a": "EVID-402", "b": "EVID-403", "result": {"id": "EVID-COMB-401", "name": "Motif Tirani The Registry", "qty": 1, "icon": preload("res://icon.svg"), "desc": "Buku besar korupsi dan rekaman eksekusi Edward membuktikan amnesia warga dipakai menutupi perampokan tanah adat."}}
 ]
 
@@ -127,6 +127,7 @@ func _sync_inventory_from_game_manager() -> void:
 func open_combiner() -> void:
 	if visible and not is_animating:
 		return
+	AudioManager.play_sfx(AudioManager.SFX_COMBINER_OPEN)
 	var focus_owner := get_viewport().gui_get_focus_owner()
 	if focus_owner:
 		focus_owner.release_focus()
@@ -147,6 +148,7 @@ func open_combiner() -> void:
 func close_combiner() -> void:
 	if not visible or is_animating:
 		return
+	AudioManager.play_sfx(AudioManager.SFX_COMBINER_CLOSE)
 	is_animating = true; _set_content_visible(false)
 	if anim_tween and anim_tween.is_valid(): anim_tween.kill()
 	anim_tween = create_tween()
@@ -268,6 +270,7 @@ func _update_hp_ui(animate := true) -> void:
 
 func _toggle_item_slot(item_idx: int) -> void:
 	if is_game_over: return
+	AudioManager.play_ui_click()
 	var target_icon: TextureRect = null
 	if slot_a_idx == item_idx: slot_a_idx = -1
 	elif slot_b_idx == item_idx: slot_b_idx = -1
@@ -378,6 +381,7 @@ func _on_combine_pressed() -> void:
 			matched = r; break
 	
 	if matched.is_empty():
+		AudioManager.play_sfx(AudioManager.SFX_COMBINE_FAIL)
 		current_hp = maxi(0, current_hp - wrong_combine_penalty)
 		_update_hp_ui(true); hp_changed.emit(current_hp, max_hp)
 		var tw := create_tween()
@@ -394,6 +398,7 @@ func _on_combine_pressed() -> void:
 	
 	var new_item: Dictionary = matched["result"].duplicate()
 	var new_id: String = str(new_item.get("id", ""))
+	AudioManager.play_sfx(AudioManager.SFX_COMBINE_SUCCESS)
 	GameManager.replace_evidence([id_a, id_b], new_id)
 	GameManager.set_flag("evidence_combined", true)
 	GameManager.set_flag("puzzle_ja_completed", true)

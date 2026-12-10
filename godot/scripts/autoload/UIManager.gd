@@ -305,3 +305,66 @@ func create_keycap_prompt(parent: Node, offset: Vector2 = Vector2(-8, -36)) -> L
 	if parent:
 		parent.add_child(prompt)
 	return prompt
+
+func style_menu_button(btn: Button, primary: bool = false, danger: bool = false, pad_x: float = 8.0, pad_y: float = 4.0) -> void:
+	var bg_col: Color
+	var border_col: Color
+	var hover_bg: Color
+	var hover_border: Color
+
+	if danger:
+		bg_col = Color(0.24, 0.06, 0.08, 0.85)
+		border_col = Color(0.9, 0.3, 0.3, 0.7)
+		hover_bg = Color(0.38, 0.10, 0.12, 0.98)
+		hover_border = Color(1.0, 0.45, 0.45, 1.0)
+		btn.add_theme_color_override("font_color", Color("#ff9999"))
+		btn.add_theme_color_override("font_hover_color", Color("#ffffff"))
+	elif primary:
+		bg_col = Color(0.08, 0.51, 0.64, 0.95)
+		border_col = Color(0, 0.94, 1, 0.8)
+		hover_bg = Color(0.10, 0.60, 0.73, 1.0)
+		hover_border = Color(0, 0.94, 1, 1.0)
+		btn.add_theme_color_override("font_color", Color("#ffffff"))
+		btn.add_theme_color_override("font_hover_color", Color("#e0ffff"))
+	else:
+		bg_col = Color(0.05, 0.22, 0.35, 0.7)
+		border_col = Color(0.35, 0.78, 0.88, 0.55)
+		hover_bg = Color(0.07, 0.32, 0.46, 0.9)
+		hover_border = Color(0, 0.94, 1, 0.9)
+		btn.add_theme_color_override("font_color", Color("#d5f4fb"))
+		btn.add_theme_color_override("font_hover_color", Color("#ffffff"))
+
+	var focus_sb := StyleBoxFlat.new()
+	focus_sb.bg_color = Color(0, 0, 0, 0)
+	focus_sb.set_border_width_all(2)
+	focus_sb.border_color = Color(0, 0.94, 1, 1)
+	focus_sb.set_corner_radius_all(3)
+
+	btn.add_theme_stylebox_override("normal", _menu_box_style(bg_col, border_col, pad_x, pad_y))
+	btn.add_theme_stylebox_override("hover", _menu_box_style(hover_bg, hover_border, pad_x, pad_y))
+	btn.add_theme_stylebox_override("pressed", _menu_box_style(bg_col.darkened(0.2), hover_border, pad_x, pad_y))
+	btn.add_theme_stylebox_override("focus", focus_sb)
+
+func _menu_box_style(bg: Color, border: Color, pad_x: float, pad_y: float) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = pad_x
+	sb.content_margin_right = pad_x
+	sb.content_margin_top = pad_y
+	sb.content_margin_bottom = pad_y
+	return sb
+
+func _exit_tree() -> void:
+	if _glitch_tween and _glitch_tween.is_valid():
+		_glitch_tween.kill()
+	_glitch_tween = null
+	if _glitch_rect and is_instance_valid(_glitch_rect):
+		_glitch_rect.material = null
+	_glitch_mat = null
+	_glitch_rect = null
+	_cutscene_overlay = null
+	_travel_curtain_layer = null
+	_travel_curtain_rect = null

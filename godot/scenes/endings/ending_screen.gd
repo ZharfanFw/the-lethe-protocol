@@ -24,6 +24,7 @@ const ENDING_ART_PATHS: Dictionary = {
 @export var ending_id: int = 1
 
 func _ready() -> void:
+	AudioManager.play_bgm(AudioManager.BGM_ENDING)
 	GameManager.set_flag("ending_%d_reached" % ending_id, true)
 	_build_ui()
 	UIManager.fade_in(0.6)
@@ -113,6 +114,7 @@ func _label(text: String, font_size: int, color: Color) -> Label:
 	return label
 
 func _return_to_menu() -> void:
+	AudioManager.play_ui_click()
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 
 func _unhandled_input(event: InputEvent) -> void:

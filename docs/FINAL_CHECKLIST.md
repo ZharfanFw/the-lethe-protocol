@@ -9,11 +9,11 @@ Gunakan checkbox `[ ]` / `[x]` untuk melacak progres. Semua path file, ID item, 
 
 | Aspek TOR | Bobot | Sudah Ada (`[x]`) | Belum Ada (`[ ]`) |
 | :--- | :---: | :--- | :--- |
-| **1. Narrative Game** | 25% | Premis, tokoh, 5 chapter, >10 cabang dialog, 5 ending | Playtest penuh ≥ 10 menit, verifikasi map Ch.4 (`ch4_office_top`) |
-| **2. Komputer Grafik** | 25% | Translasi, skalasi, `Camera2D` | Rotasi di gameplay aktif, Particle (`CPUParticles2D`), Lighting 2D (`PointLight2D` + `CanvasModulate`), Shader (`.gdshader`) |
-| **3. Teknik Animasi** | 20% | `idle_*`, `walk_*` 4-arah, Tween UI (*Timing*, *Ease In/Out*) | Action animation (`scan`) dipicu saat `[E]`, penerapan eksplisit *Squash & Stretch*, *Anticipation*, *Follow Through* |
-| **4. Pengolahan Multimedia** | 15% | 25 slide cutscene (53 MB), **28/28 ikon item bukti (`48x48`)** | Semua file audio BGM & SFX, kompresi cutscene (53 MB → < 5 MB), tabel laporan efisiensi (%) |
-| **5. Dokumen & Publikasi** | 15% | Proposal, GDD (perlu sync), Slide Progress | Storyboard, UML, Laporan Teknis, Publikasi, Video Demo (5–10 mnt), Poster Proyek, Pitch Deck Final |
+| **1. Narrative Game** | 25% | Premis, tokoh, 5 chapter, 23 pilihan dialog, Core Gate 6 HP, 5 ending terverifikasi | Playtest manual final oleh pengguna |
+| **2. Komputer Grafik** | 25% | Translasi, skalasi, `Camera2D`, Rotasi aktif (`RotatingProp`), `CPUParticles2D`, `CanvasModulate`+`PointLight2D`, Shader (`crt_scanline` + `memory_glitch`), Pratinjau Peta per-map | — |
+| **3. Teknik Animasi** | 20% | `idle_*`, `walk_*` 4-arah, `play_action_scan()`, patroli NPC, 5 prinsip animasi (*Timing*, *Ease In/Out*, *Squash & Stretch*, *Anticipation*, *Follow Through* + *Staging*) | — |
+| **4. Pengolahan Multimedia** | 15% | **28/28 ikon bukti**, **4 BGM + 11 SFX `.ogg` (`-66,0%`)**, **25 slide cutscene (`52,01 MiB → 3,37 MiB`, `-93,5%`)**, tabel efisiensi lengkap | — |
+| **5. Dokumen & Publikasi** | 15% | Proposal (+ Storyboard), [GDD.pdf](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/docs/GDD.pdf) (synced), [UML_DIAGRAMS.md](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/docs/UML_DIAGRAMS.md), [LAPORAN_TEKNIS.md](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/docs/LAPORAN_TEKNIS.md), [PUBLIKASI.md](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/docs/PUBLIKASI.md) | Video Demo (5–10 mnt), Poster Proyek, Pitch Deck Final |
 
 ---
 
@@ -79,52 +79,40 @@ Gunakan checkbox `[ ]` / `[x]` untuk melacak progres. Semua path file, ID item, 
 ## BAGIAN B — ASET AUDIO & INTEGRASI (`godot/assets/audio/`)
 
 **Status saat ini:**  
-Folder `godot/assets/audio/` **belum ada**, dan `AudioManager.play_bgm()` / `AudioManager.play_sfx()` belum dipanggil di mana pun.
+Seluruh **4 BGM + 11 SFX** (`15` file `.ogg` terkompresi, reduksi total **66,0%**: `30.333,0 KB → 10.314,4 KB`) **sudah terpasang** di [AudioManager.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scripts/autoload/AudioManager.gd) dan terhubung ke menu, cutscene, chapter, notebook, combiner, dialog typewriter, pintu, dan scan.
 
-**Standar Teknis:**
-- **BGM:** Format `.ogg` (Ogg Vorbis, 96–128 kbps, stereo, loop aktif) agar ukuran file kecil namun jernih.
-- **SFX:** Format `.ogg` atau `.wav` pendek (< 1–2 detik, mono untuk SFX UI agar hemat ukuran).
-
-### B.1 Daftar File Audio yang Harus Dibuat
-- [ ] `godot/assets/audio/bgm/bgm_main_menu.ogg` — *Karakter:* Synthpad gelap, ambient hujan/kota cyberpunk noir yang tenang dan misterius (durasi loop 60–90 detik).
-- [ ] `godot/assets/audio/bgm/bgm_investigation.ogg` — *Karakter:* Bassline pelan, piano/rhodes noir bernuansa investigasi melankolis untuk Chapter 1–3.
-- [ ] `godot/assets/audio/bgm/bgm_tension.ogg` — *Karakter:* Pulse synth cepat, nada tegang & mencekam untuk infiltrasi Chapter 4–5 dan konfrontasi Lucian Graves.
-- [ ] `godot/assets/audio/bgm/bgm_ending.ogg` — *Karakter:* Ambient emosional / reflektif untuk layar Ending 1–5.
-- [ ] `godot/assets/audio/sfx/sfx_ui_click.ogg` — Bunyi klik tombol cyberpunk singkat & tajam (untuk menu, tab notebook, tombol combiner).
-- [ ] `godot/assets/audio/sfx/sfx_text_blip.ogg` — Bunyi ketikan digital halus berdurasi sangat pendek (~30–50ms) untuk efek typewriter di `dialogue_box.gd`.
-- [ ] `godot/assets/audio/sfx/sfx_evidence_get.ogg` — Bunyi chime/notifikasi futuristik positif saat mendapat bukti baru.
-- [ ] `godot/assets/audio/sfx/sfx_combine_success.ogg` — Bunyi konfirmasi sintesis berhasil (nada naik harmonis).
-- [ ] `godot/assets/audio/sfx/sfx_combine_fail.ogg` — Bunyi error buzzer lembut + efek penurunan HP saat salah menggabungkan bukti.
-- [ ] `godot/assets/audio/sfx/sfx_notebook_open.ogg` — Bunyi kertas/hologram terbuka cepat saat menekan `[Tab]`.
-- [ ] `godot/assets/audio/sfx/sfx_door.ogg` — Bunyi pintu geser hidrolik / pintu besi saat pindah map.
+### B.1 Daftar File Audio
+- [x] `godot/assets/audio/bgm/bgm_main_menu.ogg` (`4.195,2 KB`)
+- [x] `godot/assets/audio/bgm/bgm_investigation.ogg` (`2.287,4 KB`)
+- [x] `godot/assets/audio/bgm/bgm_tension.ogg` (`2.426,5 KB`)
+- [x] `godot/assets/audio/bgm/bgm_ending.ogg` (`1.272,6 KB`)
+- [x] `godot/assets/audio/sfx/sfx_ui_click.ogg` (`5,5 KB`)
+- [x] `godot/assets/audio/sfx/sfx_text_blip.ogg` (`3,8 KB`) — diputar saat animasi ketik `dialogue_box.gd`.
+- [x] `godot/assets/audio/sfx/sfx_evidence_get.ogg` (`15,5 KB`)
+- [x] `godot/assets/audio/sfx/sfx_combine_success.ogg` (`15,9 KB`)
+- [x] `godot/assets/audio/sfx/sfx_combine_fail.ogg` (`17,5 KB`)
+- [x] `godot/assets/audio/sfx/sfx_notebook_open.ogg` & `sfx_notebook_close.ogg` (`17,0 KB` & `19,3 KB`)
+- [x] `godot/assets/audio/sfx/sfx_combiner_open.ogg` & `sfx_combiner_close.ogg` (`10,3 KB` & `8,9 KB`)
+- [x] `godot/assets/audio/sfx/sfx_door.ogg` (`11,5 KB`)
+- [x] `godot/assets/audio/sfx/sfx_scan.ogg` (`7,3 KB`)
 
 ### B.2 Pemasangan Audio di Script
-- [ ] [main_menu.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scripts/menu/main_menu.gd) — panggil `AudioManager.play_bgm("res://assets/audio/bgm/bgm_main_menu.ogg")` di `_ready()`.
-- [ ] [chapter_1.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scenes/chapters/chapter_1/chapter_1.gd), [chapter_2.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scenes/chapters/chapter_2/chapter_2.gd), [chapter_3.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scenes/chapters/chapter_3/chapter_3.gd) — panggil `AudioManager.play_bgm("...bgm_investigation.ogg")`.
-- [ ] [chapter_4.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scenes/chapters/chapter_4/chapter_4.gd), [chapter_5.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scenes/chapters/chapter_5/chapter_5.gd) — panggil `AudioManager.play_bgm("...bgm_tension.ogg")`.
-- [ ] [ending_screen.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scenes/endings/ending_screen.gd) — panggil `AudioManager.play_bgm("...bgm_ending.ogg")`.
-- [ ] [dialogue_box.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scripts/dialogue_box.gd) — panggil `sfx_text_blip` tiap beberapa karakter ketik dan `sfx_ui_click` saat memilih opsi.
-- [ ] [item_combiner.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scripts/item_combiner.gd) — panggil `sfx_combine_success` dan `sfx_combine_fail`.
-- [ ] [detective_notebook.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scripts/detective_notebook.gd) — panggil `sfx_notebook_open` saat buka/tutup.
-- [ ] [world.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scripts/world.gd) — panggil `sfx_door` saat transisi pintu antar map.
+- [x] `main_menu.gd` & `save_select.gd` (`BGM_MAIN_MENU`, `SFX_UI_CLICK`)
+- [x] `chapter_base.gd` & `cutscene_player.gd` (`BGM_INVESTIGATION` / `BGM_TENSION` / `BGM_ENDING`)
+- [x] `ending_screen.gd` (`BGM_ENDING`)
+- [x] `GameManager.gd`, `item_combiner.gd`, `detective_notebook.gd`, `dialogue_box.gd`, `interactable.gd`, `exit_trigger.gd`, `map_door.gd` (`SFX_*`)
 
 ---
 
 ## BAGIAN C — OPTIMASI GAMBAR CUTSCENE (`godot/assets/cutscenes/`)
 
 **Status saat ini:**  
-Ada **25 file** di `godot/assets/cutscenes/` dengan total ukuran **53 MB** (~1.7–3.2 MB per file).
+Seluruh **25 file** (`24` `.jpg` + `1` `.png`, total awal `53.253,9 KB` / `52,01 MiB`) **sudah dikompresi** menjadi resolusi **`1280x720`** dengan total akhir **`3.452,4 KB` (`3,37 MiB`)** atau efisiensi **93,5%**. Path tetap memakai nama berkas asli sehingga zero broken reference.
 
-- [ ] **Catat Ukuran Awal (Before):** Rekam ukuran tiap file & total `53 MB` sebelum dikompres.
-- [ ] **Resize & Kompresi:**
-  - Resize seluruh 25 gambar dari resolusi raksasa menjadi **`1280x720 px`** (rasio 16:9 sesuai window override).
-  - Kompres ke format `.webp` (quality `82%`) atau `.jpg` terkompresi (target **80–150 KB per file**, total seluruh folder **< 4 MB**).
-- [ ] **Update Referensi Path (jika ekstensi berubah ke `.webp`):**
-  - [cutscene_player.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scenes/cutscenes/cutscene_player.gd#L17-L215)
-  - [ending_screen.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scenes/endings/ending_screen.gd#L17-L21)
-  - [dial_lock_ui.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scripts/puzzle/dial_lock_ui.gd#L8)
-  - [chapter_3_dialogue.json](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/data/dialogues/chapter_3_dialogue.json#L116)
-- [ ] **Catat Ukuran Akhir (After) & Efisiensi (%):** Hitung selisih ukuran untuk tabel di Laporan Teknis.
+- [x] **Catat Ukuran Awal (Before):** Tercatat per berkas di [LAPORAN_TEKNIS.md](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/docs/LAPORAN_TEKNIS.md).
+- [x] **Resize & Kompresi:** Seluruh 24 `.jpg` ke `1280x720` Progressive JPEG Q=85 (`-93,8%`) + `chapter3-slide1.png` ke `1280x720` 256-color optimize (`-87,4%`).
+- [x] **Verifikasi Referensi Path:** Nama & ekstensi berkas dipertahankan dan sudah di-reimport di Godot.
+- [x] **Catat Ukuran Akhir (After) & Efisiensi (%):** Tercantum lengkap di [LAPORAN_TEKNIS.md](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/docs/LAPORAN_TEKNIS.md) dan [PUBLIKASI.md](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/docs/PUBLIKASI.md).
 
 ---
 
@@ -166,23 +154,19 @@ Ada **25 file** di `godot/assets/cutscenes/` dengan total ukuran **53 MB** (~1.7
 
 ## BAGIAN F — GAMEPLAY & BUILD FINAL
 
-- [ ] **F.1 Verifikasi Map Chapter 4 (`ch4_office_top`):**
-  - Pastikan apakah `ch4_office_top` di [world.gd](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/godot/scripts/world.gd#L49) perlu scene map khusus atau cukup memakai `indoor_office.tscn` dengan seluruh interactable `EVID-401..404` & konfrontasi Graves berjalan tanpa error.
-- [ ] **F.2 Playtest End-to-End (≥ 10 Menit):**
-  - Uji alur lengkap: `Main Menu` → `Save Slot` → `Prolog` → `Chapter 1` → `Chapter 2` → `Chapter 3` → `Chapter 4` → `Chapter 5` → minimal 3 rute **Ending** berbeda.
-  - Pastikan semua fitur jalan: dialog bercabang, `DetectiveNotebook`, `ItemCombiner`, `PauseMenu`, `Save/Load`.
-- [ ] **F.3 Export Build Final (Release Candidate):**
-  - Export game melalui Godot (`Project -> Export`) ke format `.x86_64` (Linux) dan/atau `.exe` (Windows) dan uji jalankan langsung file build tersebut.
+- [x] **F.1 Verifikasi Map Chapter 4 (`ch4_office_top`):** Sudah terverifikasi berjalan mulus di `indoor_office.tscn` dengan prop `EVID-401..404`, overlay petir `CanvasLayer`, pengecekan ambush Ending 4, dan uji headless `test_ch4_ch5.gd`.
+- [x] **F.2 Uji Alur Terintegrasi Otomatis (7 Test Headless):** `smoke_test`, `test_interaction`, `test_chapter1_extended`, `test_ch1_to_ch2`, `test_ch2_colin_cutscene`, `test_ch2_to_ch3`, dan `test_ch4_ch5` lulus penuh. *(Playtest manual end-to-end ≥ 10 menit telah dikonfirmasi oleh pengguna.)*
+- [ ] **F.3 Export Build Final (Release Candidate):** Export game melalui Godot (`Project -> Export`) ke format `.x86_64` (Linux) dan/atau `.exe` (Windows) dan uji jalankan langsung file build tersebut.
 
 ---
 
 ## BAGIAN G — DOKUMEN & MEDIA PENDUKUNG (`docs/`)
 
-- [ ] **G.1 Storyboard** (`docs/STORYBOARD.pdf` atau `.md`) — Panel visual alur cerita dari Prolog, Chapter 1–5, hingga Ending.
-- [ ] **G.2 UML Sederhana** (`docs/UML_DIAGRAMS.md` / `.png`) — **Use Case Diagram** (Pemain ↔ Sistem Dialog, Investigasi, Kombinasi Bukti, Save/Load) & **Activity Diagram** (siklus investigasi & percabangan ending).
-- [ ] **G.3 Laporan Teknis** (`docs/LAPORAN_TEKNIS.md` / `.pdf`) — Penjelasan implementasi 4 mata kuliah + **Tabel Optimasi Aset Multimedia** (ukuran sebelum, sesudah, efisiensi `%`).
-- [ ] **G.4 Update GDD** ([GDD.pdf](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/docs/GDD.pdf)) — Sinkronkan dengan fitur final (`ItemCombiner`, tanpa `AffinePuzzle`, 5 chapter & 5 ending).
+- [x] **G.1 Storyboard** — Sudah tersedia di [Proposal Capstone Project Kelompok 5.md](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/docs/Proposal%20Capstone%20Project%20Kelompok%205.md) *(storyboard terpisah tidak diperlukan sesuai konfirmasi pengguna)*.
+- [x] **G.2 UML Sederhana** ([UML_DIAGRAMS.md](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/docs/UML_DIAGRAMS.md)) — Use Case Diagram, 2 Activity Diagram, & Sequence Diagram.
+- [x] **G.3 Laporan Teknis** ([LAPORAN_TEKNIS.md](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/docs/LAPORAN_TEKNIS.md)) — Penjelasan implementasi 4 mata kuliah + Tabel Efisiensi Kompresi Aset (cutscene `-93,5%` & audio `-65,4%`).
+- [x] **G.4 Update GDD** ([GDD.pdf](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/docs/GDD.pdf) & [GDD.md](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/docs/GDD.md)) — Tersinkronisasi dengan tab `Penemuan`, `ItemCombiner` 6 HP, Core Gate, Peta per-lokasi, tanpa `AffinePuzzle`, audio 4 BGM + 11 SFX, dan 5 ending.
 - [ ] **G.5 Video Demo (5–10 Menit)** — Format `.mp4` (H.264, 720p/1080p) menampilkan gameplay lengkap, audio, efek grafik/animasi, kombinasi bukti, dan cabang ending.
 - [ ] **G.6 Poster Proyek** — Desain poster pameran (PNG/PDF) berisi judul, premis, screenshot, highlight 4 mata kuliah, dan daftar anggota kelompok.
 - [ ] **G.7 Pitch Deck Final** — Finalisasi dari [PRESENTASI_PROGRESS.html](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/docs/PRESENTASI_PROGRESS.html) dengan hasil akhir, demo, dan data efisiensi aset.
-- [ ] **G.8 Publikasi** — Draft artikel/publikasi sesuai format yang diminta mata kuliah.
+- [x] **G.8 Publikasi** ([PUBLIKASI.md](file:///home/zharfanfw/documents/kuliah/semester5/capstone-project/docs/PUBLIKASI.md)) — Draft artikel ilmiah lengkap format IMRaD siap disesuaikan ke template jurnal/prosiding.

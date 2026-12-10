@@ -371,14 +371,6 @@ func _play_prescott_anim(dir: String, is_moving: bool) -> void:
 	elif not _prescott_sprite.is_playing():
 		_prescott_sprite.play(anim_name)
 
-func _ensure_interact_reach(target: Node2D, min_radius: float) -> void:
-	for child in target.get_children():
-		if child is CollisionShape2D and child.shape is CircleShape2D:
-			if child.shape.radius < min_radius:
-				var expanded := child.shape.duplicate() as CircleShape2D
-				expanded.radius = min_radius
-				child.shape = expanded
-
 func _attach_terminal_prop(target: Node2D, _title_text: String, accent: Color) -> void:
 	var hw: float = 24.0
 	var hh: float = 13.0

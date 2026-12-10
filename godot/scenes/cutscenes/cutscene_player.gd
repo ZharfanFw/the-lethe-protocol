@@ -243,6 +243,12 @@ func _ready() -> void:
 	_hint.text = str(data.get("hint", "[KLIK / SPASI] LANJUT   [ESC] LEWATI"))
 	_ensure_dialogue_box()
 	if not overlay_mode:
+		if _active_id.begins_with("ending_"):
+			AudioManager.play_bgm(AudioManager.BGM_ENDING)
+		elif _active_id in ["chapter_4", "chapter_5"]:
+			AudioManager.play_bgm(AudioManager.BGM_TENSION)
+		else:
+			AudioManager.play_bgm(AudioManager.BGM_INVESTIGATION)
 		UIManager.show_hud(false)
 	_show_slide(0)
 	if not overlay_mode:

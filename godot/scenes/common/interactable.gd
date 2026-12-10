@@ -91,6 +91,7 @@ func interact() -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	if player and player.has_method("play_action_scan"):
 		player.play_action_scan(0.42)
+	AudioManager.play_sfx(AudioManager.SFX_SCAN)
 
 	if not evidence_id.is_empty():
 		GameManager.add_evidence(evidence_id)

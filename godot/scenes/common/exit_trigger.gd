@@ -66,6 +66,7 @@ func try_transition() -> void:
 		return
 
 	transitioning = true
+	AudioManager.play_sfx(AudioManager.SFX_DOOR)
 	if _prompt:
 		_prompt.visible = false
 	var player_node := get_tree().get_first_node_in_group("player")

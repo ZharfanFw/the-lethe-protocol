@@ -9,6 +9,7 @@ const SAVE_SELECT_SCENE := "res://scenes/menu/save_select.tscn"
 @onready var settings_menu: Control = $SettingsMenu
 
 func _ready() -> void:
+	AudioManager.play_bgm(AudioManager.BGM_MAIN_MENU)
 	_build_decor()
 	start_btn.pressed.connect(_open_save_select)
 	load_btn.pressed.connect(_open_save_select)
@@ -53,10 +54,12 @@ func _build_decor() -> void:
 		decor.add_child(edge)
 
 func _open_save_select() -> void:
+	AudioManager.play_ui_click()
 	_set_buttons_disabled(true)
 	get_tree().change_scene_to_file(SAVE_SELECT_SCENE)
 
 func _open_settings() -> void:
+	AudioManager.play_ui_click()
 	_set_buttons_disabled(true)
 	settings_menu.open_menu()
 

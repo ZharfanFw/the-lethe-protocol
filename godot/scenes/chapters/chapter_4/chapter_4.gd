@@ -86,14 +86,6 @@ func _attach_sprite_prop(target: Node2D, _title_text: String, tex_path: String, 
 		sprite.scale = Vector2(s, s)
 	target.add_child(sprite)
 
-func _ensure_interact_reach(target: Node2D, min_radius: float) -> void:
-	for child in target.get_children():
-		if child is CollisionShape2D and child.shape is CircleShape2D:
-			if child.shape.radius < min_radius:
-				var expanded := child.shape.duplicate() as CircleShape2D
-				expanded.radius = min_radius
-				child.shape = expanded
-
 func _attach_prop_visual(target: Node2D, _title_text: String, prop_size: Vector2, accent: Color) -> void:
 	var hw: float = prop_size.x * 0.5
 	var hh: float = prop_size.y * 0.5

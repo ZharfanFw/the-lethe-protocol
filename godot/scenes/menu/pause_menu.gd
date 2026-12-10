@@ -36,6 +36,7 @@ func open_pause_menu() -> void:
 func resume_game() -> void:
 	if _settings_menu and _settings_menu.visible:
 		return
+	AudioManager.play_ui_click()
 	var tween := create_tween()
 	tween.tween_property(self, "modulate:a", 0.0, 0.10)
 	await tween.finished
@@ -44,6 +45,7 @@ func resume_game() -> void:
 	resumed.emit()
 
 func _open_settings() -> void:
+	AudioManager.play_ui_click()
 	_set_buttons_disabled(true)
 	if _panel_container:
 		_panel_container.visible = false
@@ -56,6 +58,7 @@ func _on_settings_closed() -> void:
 	_settings_btn.grab_focus()
 
 func _quick_save() -> void:
+	AudioManager.play_ui_click()
 	var slot := GameManager.current_slot
 	if slot <= 0:
 		slot = 1
@@ -68,6 +71,7 @@ func _quick_save() -> void:
 		_feedback_label.add_theme_color_override("font_color", Color("#ff4444"))
 
 func _go_to_main_menu() -> void:
+	AudioManager.play_ui_click()
 	get_tree().paused = false
 	visible = false
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
@@ -180,58 +184,7 @@ func _create_menu_button(text: String, primary: bool = false, danger: bool = fal
 	return btn
 
 func _style_button(btn: Button, primary: bool = false, danger: bool = false) -> void:
-	var bg_col: Color
-	var border_col: Color
-	var hover_bg: Color
-	var hover_border: Color
-
-	if danger:
-		bg_col = Color(0.24, 0.06, 0.08, 0.8)
-		border_col = Color(0.85, 0.3, 0.3, 0.65)
-		hover_bg = Color(0.38, 0.10, 0.12, 0.95)
-		hover_border = Color(1.0, 0.45, 0.45, 1.0)
-		btn.add_theme_color_override("font_color", Color("#ff9999"))
-		btn.add_theme_color_override("font_hover_color", Color("#ffffff"))
-	elif primary:
-		bg_col = Color(0.08, 0.51, 0.64, 0.95)
-		border_col = Color(0, 0.94, 1, 0.8)
-		hover_bg = Color(0.10, 0.60, 0.73, 1.0)
-		hover_border = Color(0, 0.94, 1, 1.0)
-		btn.add_theme_color_override("font_color", Color("#ffffff"))
-		btn.add_theme_color_override("font_hover_color", Color("#e0ffff"))
-	else:
-		bg_col = Color(0.05, 0.22, 0.35, 0.7)
-		border_col = Color(0.35, 0.78, 0.88, 0.55)
-		hover_bg = Color(0.07, 0.32, 0.46, 0.9)
-		hover_border = Color(0, 0.94, 1, 0.9)
-		btn.add_theme_color_override("font_color", Color("#d5f4fb"))
-		btn.add_theme_color_override("font_hover_color", Color("#ffffff"))
-
-	var norm_sb := _make_box_style(bg_col, border_col)
-	var hover_sb := _make_box_style(hover_bg, hover_border)
-	var press_sb := _make_box_style(bg_col.darkened(0.2), hover_border)
-	var focus_sb := StyleBoxFlat.new()
-	focus_sb.bg_color = Color(0, 0, 0, 0)
-	focus_sb.set_border_width_all(2)
-	focus_sb.border_color = Color(0, 0.94, 1, 1)
-	focus_sb.set_corner_radius_all(3)
-
-	btn.add_theme_stylebox_override("normal", norm_sb)
-	btn.add_theme_stylebox_override("hover", hover_sb)
-	btn.add_theme_stylebox_override("pressed", press_sb)
-	btn.add_theme_stylebox_override("focus", focus_sb)
-
-func _make_box_style(bg: Color, border: Color) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = border
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(3)
-	sb.content_margin_left = 8
-	sb.content_margin_right = 8
-	sb.content_margin_top = 4
-	sb.content_margin_bottom = 4
-	return sb
+	UIManager.style_menu_button(btn, primary, danger, 8.0, 4.0)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:

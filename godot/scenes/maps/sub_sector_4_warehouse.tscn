@@ -1,10 +1,11 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/common/interactable.tscn" id="1_interactable"]
 [ext_resource type="PackedScene" path="res://scenes/common/exit_trigger.tscn" id="2_exit"]
 [ext_resource type="Script" path="res://scripts/map_door.gd" id="3_door_script"]
 [ext_resource type="Script" path="res://scripts/common/rotating_prop.gd" id="4_rotating"]
 [ext_resource type="Texture2D" path="res://assets/map/subsector4_warehouse.png" id="5_map_tex"]
+[ext_resource type="PackedScene" path="res://scenes/npc_prescott.tscn" id="6_prescott"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
 size = Vector2(680, 32)
@@ -213,3 +214,9 @@ color = Color(0, 0.92, 1, 1)
 energy = 0.85
 texture = SubResource("GradientTexture2D_wh_light")
 texture_scale = 1.9
+
+[node name="NPCPrescottWarehouse" parent="." instance=ExtResource("6_prescott")]
+position = Vector2(235, 295)
+patrol_offset = Vector2(56, 0)
+patrol_speed = 24.0
+patrol_pause = 1.4

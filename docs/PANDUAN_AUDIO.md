@@ -24,62 +24,62 @@ Simpan seluruh file audio final di dalam folder berikut:
 
 ## 2. Daftar BGM (`godot/assets/audio/bgm/`)
 
-- [ ] **`bgm_main_menu.ogg`** — *Main Menu & Layar Pilih Save*
+- [x] **`bgm_main_menu.ogg`** — *Main Menu & Layar Pilih Save*
   - **Durasi:** `60–90 detik` (seamless loop)
   - **Nuansa & Instrumen:** Synthpad gelap cyberpunk noir, rintik hujan samar, nada tenang, dingin, dan misterius.
   - **Diputar di:** `main_menu.gd`, `save_select.gd`.
 
-- [ ] **`bgm_investigation.ogg`** — *Eksplorasi & Investigasi (Chapter 1–3)*
+- [x] **`bgm_investigation.ogg`** — *Eksplorasi & Investigasi (Chapter 1–3)*
   - **Durasi:** `60–90 detik` (seamless loop)
   - **Nuansa & Instrumen:** Bassline pelan, piano/Rhodes elektrik bergaya detektif noir melankolis, tempo lambat–sedang (`~75–90 BPM`).
-  - **Diputar di:** `chapter_1.gd` (Apartemen, Pos Sub-Sektor 4, Gudang), `chapter_2.gd` (Kantor & Van), `chapter_3.gd` (Sektor 0 & Undercity).
+  - **Diputar di:** `chapter_base.gd` (`chapter_1`, `chapter_2`, `chapter_3`), `cutscene_player.gd`.
 
-- [ ] **`bgm_tension.ogg`** — *Infiltrasi & Konfrontasi (Chapter 4–5)*
+- [x] **`bgm_tension.ogg`** — *Infiltrasi & Konfrontasi (Chapter 4–5)*
   - **Durasi:** `60–90 detik` (seamless loop)
   - **Nuansa & Instrumen:** Pulse synth berdetak cepat, sub-bass menekan, suasana penyusupan berisiko tinggi (`~110–125 BPM`).
-  - **Diputar di:** `chapter_4.gd` (Infiltrasi Kantor Graves Lt. 80), `chapter_5.gd` (Konfrontasi Akhir).
+  - **Diputar di:** `chapter_base.gd` (`chapter_4`, `chapter_5`), `cutscene_player.gd`.
 
-- [ ] **`bgm_ending.ogg`** — *Layar Penutup / Ending 1–5*
+- [x] **`bgm_ending.ogg`** — *Layar Penutup / Ending 1–5*
   - **Durasi:** `45–75 detik` (seamless loop)
   - **Nuansa & Instrumen:** Ambient emosional, lembut, dan reflektif (pad hangat + piano/string tipis) sebagai penutup cerita.
-  - **Diputar di:** `ending_screen.gd`.
+  - **Diputar di:** `ending_screen.gd`, `cutscene_player.gd`.
 
 ---
 
 ## 3. Daftar SFX (`godot/assets/audio/sfx/`)
 
-- [ ] **`sfx_ui_click.ogg`** (`~0.08 detik`)
-  - **Kegunaan:** Klik tombol menu, memilih opsi cabang dialog, pindah tab di *Detective Notebook*.
+- [x] **`sfx_ui_click.ogg`** (`~0.08 detik`)
+  - **Kegunaan:** Klik tombol menu, memilih opsi cabang dialog, pindah tab di *Detective Notebook*, pilih slot di *Item Combiner*.
   - **Karakter Suara:** Klik digital/mekanis pendek, bersih, dan tidak terlalu keras.
 
-- [ ] **`sfx_text_blip.ogg`** (`~0.03–0.05 detik`)
-  - **Kegunaan:** Efek suara ketikan (*typewriter*) tiap beberapa karakter di `dialogue_box.gd`.
+- [x] **`sfx_text_blip.ogg`** (`~0.04 detik`, 44.1 kHz mono 80k)
+  - **Kegunaan:** Efek suara ketikan (*typewriter*) tiap 2 karakter di `dialogue_box.gd`.
   - **Karakter Suara:** Blip/tick digital sangat pendek dan halus (frekuensi sedang agar tidak membuat telinga lelah saat dialog panjang).
 
-- [ ] **`sfx_evidence_get.ogg`** (`~0.40 detik`)
-  - **Kegunaan:** Saat pemain mengambil barang bukti baru (`GameManager.add_evidence`).
+- [x] **`sfx_evidence_get.ogg`** (`~0.40 detik`)
+  - **Kegunaan:** Saat pemain mengambil penemuan/barang bukti baru (`GameManager.add_evidence`).
   - **Karakter Suara:** Chime futuristik bernada positif/misterius (2–3 nada naik singkat).
 
-- [ ] **`sfx_notebook_open.ogg`** (`~0.25 detik`)
+- [x] **`sfx_notebook_open.ogg` & `sfx_notebook_close.ogg`** (`~0.25 detik`)
   - **Kegunaan:** Saat membuka atau menutup *Detective Notebook* (`[Tab]`).
   - **Karakter Suara:** Perpaduan desiran halaman kertas cepat dengan suara aktivasi hologram tipis.
 
-- [ ] **`sfx_combiner_open.ogg`** (`~0.25 detik`)
+- [x] **`sfx_combiner_open.ogg` & `sfx_combiner_close.ogg`** (`~0.25 detik`)
   - **Kegunaan:** Saat membuka atau menutup *Item Combiner* (`[C]`).
   - **Karakter Suara:** Bunyi boot/aktivasi modul forensik elektronik.
 
-- [ ] **`sfx_combine_success.ogg`** (`~0.60 detik`)
-  - **Kegunaan:** Saat 2 bukti berhasil digabungkan di *Item Combiner* menjadi deduksi baru.
+- [x] **`sfx_combine_success.ogg`** (`~0.60 detik`)
+  - **Kegunaan:** Saat 2 penemuan berhasil digabungkan di *Item Combiner* menjadi deduksi baru.
   - **Karakter Suara:** Suara konfirmasi digital harmonis dengan nada naik.
 
-- [ ] **`sfx_combine_fail.ogg`** (`~0.35 detik`)
-  - **Kegunaan:** Saat gagal menggabungkan 2 bukti (kombinasi salah dan HP berkurang).
+- [x] **`sfx_combine_fail.ogg`** (`~0.35 detik`)
+  - **Kegunaan:** Saat gagal menggabungkan 2 penemuan (kombinasi salah dan HP berkurang).
   - **Karakter Suara:** Buzzer error bernada rendah dan pendek.
 
-- [ ] **`sfx_door.ogg`** (`~0.50 detik`)
+- [x] **`sfx_door.ogg`** (`~0.50 detik`)
   - **Kegunaan:** Saat berpindah ruangan/map lewat pintu (`MapDoor` / `ExitTrigger`).
   - **Karakter Suara:** Bunyi pintu besi/hidrolik bergeser dan menutup.
 
-- [ ] **`sfx_scan.ogg`** (`~0.40 detik`)
-  - **Kegunaan:** Saat Arthur menekan `[E]` untuk memeriksa bukti atau terminal.
+- [x] **`sfx_scan.ogg`** (`~0.40 detik`)
+  - **Kegunaan:** Saat Arthur menekan `[E]` untuk memeriksa penemuan atau terminal.
   - **Karakter Suara:** Bunyi *sweep* pemindai biometrik/scanner elektronik pendek.
