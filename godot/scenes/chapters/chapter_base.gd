@@ -12,7 +12,7 @@ func _ready() -> void:
 	var bgm_path: String = AudioManager.BGM_INVESTIGATION
 	if chapter_number >= 4:
 		bgm_path = AudioManager.BGM_TENSION
-	elif chapter_number in [1, 2]:
+	elif chapter_number == 1:
 		bgm_path = AudioManager.BGM_CHAPTER1_2
 	AudioManager.play_bgm(bgm_path)
 	UIManager.show_hud(true)

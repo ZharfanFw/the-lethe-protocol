@@ -12,6 +12,8 @@ func _ready() -> void:
 	if not GameManager.inventory_updated.is_connected(_on_inventory_updated):
 		GameManager.inventory_updated.connect(_on_inventory_updated)
 	_setup_map_listener()
+	if world and str(world.get("current_map_id")) != "ch1_apartment":
+		AudioManager.play_bgm(AudioManager.BGM_INVESTIGATION)
 	_trigger_waking_dialogue.call_deferred()
 
 func _setup_map_listener() -> void:
@@ -20,6 +22,8 @@ func _setup_map_listener() -> void:
 		tree.node_added.connect(_on_node_added)
 
 func _on_node_added(node: Node) -> void:
+	if node.name == "SubSector4" or node.name == "SubSector4Warehouse":
+		AudioManager.play_bgm(AudioManager.BGM_INVESTIGATION)
 	if node.name == "SubSector4":
 		_on_subsector4_loaded.call_deferred()
 

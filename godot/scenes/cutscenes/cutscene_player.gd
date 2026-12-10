@@ -247,7 +247,7 @@ func _ready() -> void:
 			AudioManager.play_bgm(AudioManager.BGM_ENDING)
 		elif _active_id in ["chapter_4", "chapter_5"]:
 			AudioManager.play_bgm(AudioManager.BGM_TENSION)
-		elif _active_id in ["chapter_1", "chapter_2"]:
+		elif _active_id == "prolog":
 			AudioManager.play_bgm(AudioManager.BGM_CHAPTER1_2)
 		else:
 			AudioManager.play_bgm(AudioManager.BGM_INVESTIGATION)
