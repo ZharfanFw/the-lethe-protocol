@@ -172,10 +172,10 @@ flowchart TD
     EVAL_SUSP -->|Tidak| EVAL_LOW{"memory_meter < 50?"}
     EVAL_LOW -->|Ya| E5["Ending 5: Alat yang Patuh (Pion The Registry)"]
     EVAL_LOW -->|Tidak| EVAL_HIGH{"memory_meter >= 70?"}
-    EVAL_HIGH -->|Tidak (50 <= mem < 70)| E3["Ending 3: Membunuh Ayah untuk Kedua Kalinya"]
+    EVAL_HIGH -->|"Tidak (50 <= mem < 70)"| E3["Ending 3: Membunuh Ayah untuk Kedua Kalinya"]
     EVAL_HIGH -->|Ya| EVAL_REFORM{"suspicion_meter < 40?"}
     EVAL_REFORM -->|Ya| E2["Ending 2: Kesepian Sang Pemimpin Bayangan"]
-    EVAL_REFORM -->|Tidak (40 <= susp < 75)| E1["Ending 1: Pengorbanan yang Membakar Kota"]
+    EVAL_REFORM -->|"Tidak (40 <= susp < 75)"| E1["Ending 1: Pengorbanan yang Membakar Kota"]
 
     E1 --> END_SCREEN(["Putar Cutscene Ending & Tampilkan EndingScreen"])
     E2 --> END_SCREEN
