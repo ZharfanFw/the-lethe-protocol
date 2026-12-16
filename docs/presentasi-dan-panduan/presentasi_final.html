@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Lethe Protocol: Concord 2084 - Presentasi Final Capstone</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #07080d;
+      --bg-canvas: #0b0d14;
+      --bg-surface: #11141c;
+      --bg-raised: #1a1e28;
+      --border-hairline: rgba(238, 240, 245, 0.10);
+      --border-strong: rgba(238, 240, 245, 0.20);
+      --text-primary: #eef0f5;
+      --text-secondary: #b2b8c7;
+      --text-muted: #8b94a7;
+      --accent: #22d3ee;
+      --semantic-green: #4cc38a;
+      --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      margin: auto;
+      background: var(--bg-canvas);
+      overflow: hidden;
+    }
+
+    @media (min-width: 769px) {
+      .deck {
+        max-width: calc(100vh * 16 / 9);
+        max-height: calc(100vw * 9 / 16);
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--border-hairline);
+      }
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 44px 56px 48px 56px;
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(6px);
+      transition: opacity 0.28s var(--ease-out), transform 0.28s var(--ease-out), visibility 0.28s;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* Nomor halaman tunggal di sudut kanan bawah (tanpa header dan footer) */
+    .page-num {
+      position: absolute;
+      right: 36px;
+      bottom: 20px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .slide-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .slide-head {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: 14px;
+    }
+
+    .index-tag {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: clamp(32px, 3.6vw, 48px);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    h2 {
+      font-size: clamp(22px, 2.3vw, 30px);
+      font-weight: 500;
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    h3 {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    p, li {
+      font-size: 14.5px;
+      line-height: 1.54;
+      color: var(--text-secondary);
+    }
+
+    .lead {
+      font-size: 17px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      max-width: 58ch;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Slide 01: Sampul */
+    .slide-cover {
+      padding: 0;
+    }
+
+    .cover-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.34;
+    }
+
+    .cover-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(7, 8, 13, 0.96) 0%, rgba(11, 13, 20, 0.88) 56%, rgba(11, 13, 20, 0.58) 100%);
+    }
+
+    .cover-content {
+      position: relative;
+      z-index: 2;
+      padding: 56px 64px;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .cover-meta {
+      margin-top: 12px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 24px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .cover-meta dt {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .cover-meta dd {
+      color: var(--text-primary);
+    }
+
+    /* Grids */
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: center;
+      min-height: 0;
+    }
+
+    .split-45-55 {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 28px;
+      align-items: center;
+      min-height: 0;
+    }
+
+    .split-55-45 {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 28px;
+      align-items: center;
+      min-height: 0;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .panel-raised {
+      background: var(--bg-raised);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 16px;
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    /* Gambar & Tangkapan Layar */
+    .shot-frame {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .shot-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+
+    .shot-caption {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      padding: 0 4px 2px 4px;
+    }
+
+    /* Tabel */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    table.data-table th {
+      text-align: left;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: var(--bg-raised);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    table.data-table td {
+      padding: 10px 14px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-hairline);
+      vertical-align: top;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .status-pass {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--semantic-green);
+      font-weight: 500;
+    }
+
+    /* Kartu Angka Utama */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .kpi-val.accent {
+      color: var(--accent);
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Baris Sprite */
+    .sprite-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .sprite-box {
+      background: var(--bg-void);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .sprite-box img {
+      height: 56px;
+      width: auto;
+      image-rendering: pixelated;
+    }
+
+    .sprite-box span {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Tombol navigasi layar (hilang saat cetak PDF) */
+    .nav-dock {
+      position: absolute;
+      left: 24px;
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 30;
+      opacity: 0.45;
+      transition: opacity 0.2s var(--ease-out);
+    }
+
+    .nav-dock:hover,
+    .nav-dock:focus-within {
+      opacity: 1;
+    }
+
+    .nav-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: 6px;
+      height: 30px;
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-raised);
+    }
+
+    .nav-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @page {
+      size: 13.333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        background: var(--bg-canvas);
+        overflow: visible;
+        height: auto;
+      }
+      .deck {
+        position: static;
+        width: 13.333in;
+        max-width: none;
+        max-height: none;
+        height: auto;
+        border: none;
+      }
+      .slide {
+        position: relative;
+        width: 13.333in;
+        height: 7.5in;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .slide:last-of-type {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .nav-dock {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .slide { padding: 24px 20px 44px 20px; overflow-y: auto; }
+      .split-2, .split-45-55, .split-55-45, .kpi-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck" aria-label="Presentasi Final The Lethe Protocol: Concord 2084">
+
+    <!-- SLIDE 01: SAMPUL -->
+    <section class="slide slide-cover active" aria-label="Slide 1: Sampul">
+      <img class="cover-bg" src="../tor-dan-deliverables/screenshots/01_main_menu.png" alt="Layar menu utama gim The Lethe Protocol: Concord 2084">
+      <div class="cover-scrim"></div>
+      <div class="cover-content">
+        <span class="index-tag">// CAPSTONE PROJECT KELOMPOK 5</span>
+        <h1>The Lethe Protocol: Concord 2084</h1>
+        <p class="lead">Game detektif cerita interaktif bergaya Pixel Art yang menggabungkan empat mata kuliah: Cerita Game, Grafika Komputer, Teknik Animasi, dan Pengolahan Data Multimedia.</p>
+        <dl class="cover-meta">
+          <dt>Tim Pengembang</dt>
+          <dd>Harri Supriadi, Maula Mirza Ananda, Muhiban Fadlan Nursaid, Zahran Zaidan Saputra, Zharfan Faza Wibawa</dd>
+          <dt>Program Studi</dt>
+          <dd>Ilmu Komputer, FPMIPA Universitas Pendidikan Indonesia (2026)</dd>
+          <dt>Dosen Pengampu</dt>
+          <dd>Dr. Rasim, M.T.</dd>
+        </dl>
+      </div>
+      <span class="page-num">01 / 13</span>
+    </section>
+
+    <!-- SLIDE 02: LATAR BELAKANG, TEMA & PREMIS -->
+    <section class="slide" aria-label="Slide 2: Latar Belakang, Tema dan Premis">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <span class="index-tag">// 02</span>
+          <h2>Latar Belakang, Tema, dan Cerita Utama</h2>
+        </div>
+        <div class="split-55-45">
+          <div class="stack">
+            <div class="panel">
+              <h3>Tema yang Diangkat</h3>
+              <p>Mengambil tema <strong>Petualangan Teka-Teki dan Pelestarian Budaya Lokal</strong> dengan suasana kota masa depan yang gelap. Cerita mengangkat kritik terhadap perampasan tanah adat dan penghapusan ingatan warga oleh pemerintah kota Concord tahun 2084.</p>
+            </div>
+            <div class="panel">
+              <h3>Ringkasan Cerita &amp; Konflik</h3>
+              <ul class="bullet-list">
+                <li><strong>Tokoh Utama:</strong> Arthur Vance, petugas pemeriksa ingatan yang sebenarnya ikut kehilangan ingatannya sendiri akibat obat penekan memori (<em>The Tonic</em>).</li>
+                <li><strong>Awal Masalah:</strong> Saat menyelidiki kaset lagu tidur daerah yang dilarang, Arthur sadar bahwa ia sendiri yang dulu merancang sistem perlawanan rahasia, dan ayahnya dibunuh oleh pimpinan biro.</li>
+                <li><strong>Pilihan Pemain:</strong> Tetap patuh agar tidak dicurigai atasan, atau mengumpulkan kembali ingatan yang hilang demi membongkar kebenaran.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="shot-frame">
+            <img src="../../godot/assets/cutscenes/prolog-slide1.jpg" alt="Ilustrasi cutscene prolog The Lethe Protocol">
+            <p class="shot-caption">Adegan pembuka: masa kecil Arthur dan warisan budaya Nusantara sebelum kejadian penghapusan ingatan warga.</p>
+          </div>
+        </div>
+      </div>
+      <span class="page-num">02 / 13</span>
+    </section>
+
+    <!-- SLIDE 03: REKAP PEMENUHAN OUTPUT TOR -->
+    <section class="slide" aria-label="Slide 3: Rekap Pemenuhan Output TOR">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <span class="index-tag">// 03</span>
+          <h2>Daftar Hasil Kerja Sesuai Target TOR</h2>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <span class="kpi-val accent">&gt;10 mnt</span>
+            <span class="kpi-label">Lama bermain (Prolog + 5 Babak)</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-val">5 Ending</span>
+            <span class="kpi-label">Target TOR minimal 3 akhir cerita</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-val">23 Titik</span>
+            <span class="kpi-label">Pilihan cerita + 7 gabung bukti</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-val accent">93,5%</span>
+            <span class="kpi-label">Hemat ukuran 25 gambar adegan</span>
+          </div>
+        </div>
+        <div class="panel">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Bagian di TOR</th>
+                <th>Hasil yang Sudah Dikerjakan</th>
+                <th>Letak File</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Game Utama</strong></td>
+                <td>Game detektif utuh dari Prolog, Babak 1 sampai 5, 5 akhir cerita, dan 7 pengecekan otomatis</td>
+                <td class="mono">godot/project.godot</td>
+                <td><span class="status-pass">SELESAI</span></td>
+              </tr>
+              <tr>
+                <td><strong>Dokumen Lengkap</strong></td>
+                <td>GDD (dengan foto game), Storyboard (Proposal), Diagram Alur UML, Laporan Teknis, dan Artikel Ilmiah</td>
+                <td class="mono">docs/tor-dan-deliverables/</td>
+                <td><span class="status-pass">SELESAI</span></td>
+              </tr>
+              <tr>
+                <td><strong>Alat Bantu &amp; Panduan</strong></td>
+                <td>Script pengecil ukuran aset, kunci jawaban akhir cerita, alur Twine 23 cabang, dan catatan presentasi</td>
+                <td class="mono">tools/, docs/presentasi-dan-panduan/</td>
+                <td><span class="status-pass">SELESAI</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <span class="page-num">03 / 13</span>
+    </section>
+
+    <!-- SLIDE 04: NARRATIVE GAME (25%) -->
+    <section class="slide" aria-label="Slide 4: Narrative Game">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <span class="index-tag">// 04 / CERITA GAME (25%)</span>
+          <h2>Cerita Bercabang, Gabung Bukti, dan 5 Akhir Cerita</h2>
+        </div>
+        <div class="split-45-55">
+          <div class="stack">
+            <div class="panel">
+              <h3>Cara Kerja Alur Cerita</h3>
+              <ul class="bullet-list">
+                <li><strong>Dialog Mudah Diatur:</strong> Semua teks percakapan disimpan di file terpisah (5 babak dengan 23 pilihan jawaban) dan 27 data barang bukti.</li>
+                <li><strong>Alat Gabung Bukti (<span class="mono">[C]</span>, 6 Nyawa):</strong> Di setiap babak ada 1 pasangan bukti wajib yang harus digabung sebelum pintu keluar terbuka, plus bukti tambahan untuk menambah ingatan.</li>
+                <li><strong>Dua Penilaian Rahasia:</strong> Nilai <em>Ingatan</em> (seberapa sadar Arthur) dan <em>Kecurigaan</em> (seberapa waspada atasan) menentukan akhir cerita.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>Penentuan 5 Akhir Cerita (Ending)</h3>
+              <ul class="bullet-list">
+                <li><strong>Ending 1 (Pemberontakan):</strong> Ingatan &ge; 70% dan Kecurigaan sedang (40% - 74%).</li>
+                <li><strong>Ending 2 (Perubahan Senyap):</strong> Ingatan &ge; 70% dan Kecurigaan rendah (&lt; 40%).</li>
+                <li><strong>Ending 3 (Tragis):</strong> Ingatan setengah pulih (50% - 69%) dan Kecurigaan &lt; 75%.</li>
+                <li><strong>Ending 4 (Tertangkap):</strong> Kecurigaan &ge; 75%, langsung disergap di Babak 4 atau 5.</li>
+                <li><strong>Ending 5 (Tetap Patuh):</strong> Ingatan masih di bawah 50% dan Kecurigaan &lt; 75%.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="shot-frame">
+            <img src="../tor-dan-deliverables/screenshots/04_item_combiner.png" alt="Tampilan menu gabung bukti dengan 6 nyawa">
+            <p class="shot-caption">Tampilan alat gabung bukti [C]: pemain mencocokkan dua petunjuk yang saling berkaitan dengan batas 6 kali salah.</p>
+          </div>
+        </div>
+      </div>
+      <span class="page-num">04 / 13</span>
+    </section>
+
+    <!-- SLIDE 05: BUKTI INTERAKSI NARASI & NOTEBOOK -->
+    <section class="slide" aria-label="Slide 5: Bukti Buku Catatan dan Ending">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <span class="index-tag">// 05 / CERITA GAME</span>
+          <h2>Buku Catatan Detektif, Bahasa yang Jelas, dan Layar Ending</h2>
+        </div>
+        <div class="split-2">
+          <div class="shot-frame">
+            <img src="../tor-dan-deliverables/screenshots/03_detective_notebook.png" alt="Buku catatan detektif bagian peta lokasi">
+            <p class="shot-caption">Buku Catatan [Tab]: berisi 4 bagian (Penemuan, Catatan, Profil Tokoh, dan Peta) yang langsung menampilkan gambar ruangan.</p>
+          </div>
+          <div class="shot-frame">
+            <img src="../tor-dan-deliverables/screenshots/05_ending_screen.png" alt="Layar akhir cerita The Lethe Protocol">
+            <p class="shot-caption">Layar akhir cerita yang berubah sesuai pilihan dialog dan kelengkapan bukti yang berhasil digabungkan pemain.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <p><strong>Perbaikan Bahasa dan Konsistensi:</strong> Istilah yang terlalu asing disederhanakan agar pemain tidak bingung (misalnya <em>ampul</em> diganti menjadi <em>kapsul</em>, <em>tanah ulayat</em> menjadi <em>tanah adat</em>, serta diberi penjelasan singkat saat istilah <em>Tabula Rasa</em> pertama muncul). Peta cabang cerita di Twine juga sudah disamakan dengan versi final.</p>
+        </div>
+      </div>
+      <span class="page-num">05 / 13</span>
+    </section>
+
+    <!-- SLIDE 06: KOMPUTER GRAFIK - TRANSFORMASI 2D -->
+    <section class="slide" aria-label="Slide 6: Grafika Komputer Perubahan Posisi dan Bentuk">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <span class="index-tag">// 06 / GRAFIKA KOMPUTER (25%)</span>
+          <h2>Perubahan Posisi, Putaran, dan Ukuran Objek 2D</h2>
+        </div>
+        <div class="split-45-55">
+          <div class="stack">
+            <div class="panel">
+              <h3>3 Perubahan Objek Utama</h3>
+              <ul class="bullet-list">
+                <li><strong>Pergeseran (Translasi):</strong> Gerak karakter utama memakai tombol WASD, patroli petugas Prescott di gudang, dan pergerakan drone pemindai bolak-balik.</li>
+                <li><strong>Perputaran (Rotasi):</strong> Kipas angin di Sub-Sektor 4 dan radar di Sektor 0 digambar langsung dengan garis dan lingkaran, lalu diputar terus-menerus tiap detik.</li>
+                <li><strong>Perubahan Ukuran (Skalasi):</strong> Cincin cahaya saat memindai bukti membesar perlahan, begitu juga efek buka-tutup buku catatan dan panel gabung bukti.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>Pengaturan Layar &amp; Kamera</h3>
+              <ul class="bullet-list">
+                <li><strong>Tampilan Piksel Tajam:</strong> Menggunakan kanvas dasar <span class="mono">640x360</span> (diperbesar ke <span class="mono">1280x720</span>) tanpa efek blur agar gambar Pixel Art tetap kotak rapi.</li>
+                <li><strong>Kamera Mengikuti Pemain:</strong> Di ruangan luas kamera mengikuti arah jalan Arthur, sedangkan di ruangan kecil kamera diam terpusat.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="shot-frame">
+            <img src="../tor-dan-deliverables/screenshots/08_ch3_drone_radar.png" alt="Babak 3 Sektor 0 dengan drone patroli dan radar berputar">
+            <p class="shot-caption">Babak 3 Sektor 0: drone bergerak bolak-balik dengan zona deteksi merah dan radar di bagian atas berputar otomatis.</p>
+          </div>
+        </div>
+      </div>
+      <span class="page-num">06 / 13</span>
+    </section>
+
+    <!-- SLIDE 07: KOMPUTER GRAFIK - SHADER, LIGHTING & PARTIKEL -->
+    <section class="slide" aria-label="Slide 7: Efek Layar, Lampu dan Partikel">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <span class="index-tag">// 07 / GRAFIKA KOMPUTER</span>
+          <h2>Efek Layar (Shader), Pencahayaan 2D, dan Partikel</h2>
+        </div>
+        <div class="split-2">
+          <div class="stack">
+            <div class="shot-frame">
+              <img src="../tor-dan-deliverables/screenshots/07_memory_glitch.png" alt="Efek layar glitch saat ingatan Arthur kembali">
+              <p class="shot-caption">Efek layar saat ingatan kembali (<em>Memory Glitch</em>).</p>
+            </div>
+            <div class="panel">
+              <h3>Efek Layar Rusak &amp; Monitor Lama</h3>
+              <ul class="bullet-list">
+                <li><strong>Efek Glitch Ingatan:</strong> Saat Arthur mengingat masa lalu, layar bergeser sebentar dengan bayangan warna merah-biru dan garis statik sian.</li>
+                <li><strong>Efek Layar Tabung (CRT):</strong> Pada adegan cerita (<em>cutscene</em>), layar diberi garis tipis dan pinggiran agak gelap seperti monitor tua.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="shot-frame">
+              <img src="../tor-dan-deliverables/screenshots/06_warehouse_lighting.png" alt="Pencahayaan lampu ruangan dan hujan asam di gudang">
+              <p class="shot-caption">Suasana gudang dengan pencahayaan gelap, sorot lampu, dan hujan asam.</p>
+            </div>
+            <div class="panel">
+              <h3>Lampu Ruangan &amp; Efek Cuaca</h3>
+              <ul class="bullet-list">
+                <li><strong>Pencahayaan 2D:</strong> Ruangan dibuat redup agar sorot lampu meja, lampu neon, dan layar komputer menjadi fokus pandangan pemain (ditambah kilatan petir di Babak 4).</li>
+                <li><strong>Partikel Cuaca:</strong> Tetesan hujan asam di gudang serta abu dan percikan listrik di area bawah tanah bergerak jatuh secara alami.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="page-num">07 / 13</span>
+    </section>
+
+    <!-- SLIDE 08: TEKNIK ANIMASI (20%) -->
+    <section class="slide" aria-label="Slide 8: Teknik Animasi">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <span class="index-tag">// 08 / TEKNIK ANIMASI (20%)</span>
+          <h2>Animasi Karakter (Diam, Jalan, Aksi) dan Gerak Pendukung</h2>
+        </div>
+        <div class="split-45-55">
+          <div class="stack">
+            <div class="sprite-strip">
+              <div class="sprite-box">
+                <img src="../../godot/characters/player/frames/walk_down_0.png" alt="Karakter Arthur Vance">
+                <span>Arthur (Diam/Jalan/Scan)</span>
+              </div>
+              <div class="sprite-box">
+                <img src="../../godot/characters/npcs/prescott/frames/depan.png" alt="Karakter Prescott">
+                <span>Prescott (Patroli)</span>
+              </div>
+              <div class="sprite-box">
+                <img src="../../godot/characters/npcs/colin/frames/wafat.png" alt="Karakter Colin pose wafat">
+                <span>Colin (Pose Wafat)</span>
+              </div>
+            </div>
+            <div class="panel">
+              <h3>Gerakan Utama yang Dibuat</h3>
+              <ul class="bullet-list">
+                <li><strong>Animasi Diam &amp; Jalan (4 Arah):</strong> Gambar karakter berganti mengikuti arah tombol WASD (depan, belakang, kiri, kanan) lengkap dengan suara langkah kaki.</li>
+                <li><strong>Animasi Aksi (<span class="mono">[E]</span>):</strong> Saat memeriksa benda, karakter melakukan gerakan menekan lalu memancarkan cincin sinar tanpa berbalik arah secara tiba-tiba.</li>
+                <li><strong>Gerak Pendukung:</strong> Petugas Prescott berjalan bolak-balik dengan ayunan badan ringan, serta terdapat gambar khusus saat tokoh Colin dan Garrick gugur.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="shot-frame">
+            <img src="../tor-dan-deliverables/screenshots/02_gameplay_ch1.png" alt="Suasana Babak 1 saat memeriksa benda dan berdialog">
+            <p class="shot-caption">Saat menekan [E] di dekat benda, muncul petunjuk tombol biru, efek sinar pemindai, dan kotak dialog yang muncul huruf per huruf.</p>
+          </div>
+        </div>
+      </div>
+      <span class="page-num">08 / 13</span>
+    </section>
+
+    <!-- SLIDE 09: 5 PRINSIP ANIMASI -->
+    <section class="slide" aria-label="Slide 9: 5 Prinsip Animasi">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <span class="index-tag">// 09 / TEKNIK ANIMASI</span>
+          <h2>Penerapan 5 Prinsip Animasi agar Gerakan Tidak Kaku</h2>
+        </div>
+        <div class="panel">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Prinsip Animasi</th>
+                <th>Penjelasan Sederhana</th>
+                <th>Contoh Penerapan di Game</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Squash and Stretch</strong><br><span style="font-size:12px; color:var(--text-muted);">(Melentur &amp; Memanjang)</span></td>
+                <td>Objek terlihat sedikit memipih atau memanjang saat bergerak agar terasa kenyal dan hidup.</td>
+                <td>Badan Arthur sedikit memipih saat mulai jalan dan saat tombol interaksi <span class="mono">[E]</span> muncul.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Anticipation</strong><br><span style="font-size:12px; color:var(--text-muted);">(Ancang-Ancang)</span></td>
+                <td>Gerakan persiapan singkat sebelum aksi utama terjadi.</td>
+                <td>Arthur menunduk sebentar sebelum sinar pemindai keluar; ikon bukti baru mengecil dulu sebelum membesar.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Follow Through</strong><br><span style="font-size:12px; color:var(--text-muted);">(Gerak Lanjutan)</span></td>
+                <td>Gerakan memantul halus di akhir agar tidak berhenti mendadak seperti robot.</td>
+                <td>Buku catatan, menu gabung bukti, dan ikon hasil membesar sedikit melewati ukuran pas lalu kembali rapi.</td>
+              </tr>
+              <tr>
+                <td><strong>4. Timing</strong><br><span style="font-size:12px; color:var(--text-muted);">(Pengaturan Waktu)</span></td>
+                <td>Kecepatan dan jeda animasi diatur supaya nyaman dilihat dan tidak memperlambat pemain.</td>
+                <td>Pantulan jalan sangat cepat (0,1 detik), suara langkah tiap 0,34 detik, teks dialog muncul tiap 0,025 detik.</td>
+              </tr>
+              <tr>
+                <td><strong>5. Ease In Ease Out</strong><br><span style="font-size:12px; color:var(--text-muted);">(Awal &amp; Akhir Halus)</span></td>
+                <td>Gerakan dimulai pelan lalu cepat, atau melambat sebelum berhenti.</td>
+                <td>Dipakai di perpindahan layar hitam, buka-tutup menu, dan memudarnya efek glitch ingatan.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <span class="page-num">09 / 13</span>
+    </section>
+
+    <!-- SLIDE 10: PENGOLAHAN DATA MULTIMEDIA (15%) -->
+    <section class="slide" aria-label="Slide 10: Pengolahan Data Multimedia">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <span class="index-tag">// 10 / PENGOLAHAN DATA MULTIMEDIA (15%)</span>
+          <h2>Cara Pengecilan Ukuran Gambar, Suara, dan Alat Bantu</h2>
+        </div>
+        <div class="split-2">
+          <div class="stack">
+            <div class="panel">
+              <h3>Pengecilan Gambar Adegan (25 File)</h3>
+              <ul class="bullet-list">
+                <li><strong>24 Gambar JPEG:</strong> Ukuran gambar dikecilkan dari <span class="mono">2752x1536</span> menjadi <span class="mono">1280x720</span> agar pas dengan layar game tanpa membuat gambar pecah, lalu dikompresi (kualitas 82% - 85%) dan data kamera tersembunyinya dihapus.</li>
+                <li><strong>1 Gambar PNG (<span class="mono">chapter3-slide1.png</span>):</strong> Dikecilkan ke <span class="mono">1280x720</span> dengan penyederhanaan jumlah warna ke 256 warna agar tetap tajam namun jauh lebih ringan.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>Pengecilan Suara &amp; Musik (Format OGG)</h3>
+              <ul class="bullet-list">
+                <li><strong>Membuang Suara Tak Terdengar:</strong> Musik dan efek suara diubah ke format <span class="mono">.ogg</span>, memangkas frekuensi yang tidak terdengar telinga manusia serta memotong jeda hening di awal/akhir suara.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="panel">
+              <h3>Alat Bantu Otomatis (<span class="mono">tools/compress_assets.sh</span>)</h3>
+              <ul class="bullet-list">
+                <li><strong>Pengecilan Audio (<span class="mono">--audio</span>):</strong> Otomatis mengubah file mentah WAV/MP3 menjadi <span class="mono">.ogg</span> memakai program FFmpeg.</li>
+                <li><strong>Pengecilan Gambar (<span class="mono">--images</span>):</strong> Otomatis mengecilkan kualitas gambar dan menghapus informasi tidak penting memakai ImageMagick.</li>
+                <li><strong>Laporan Otomatis:</strong> Setelah selesai berjalan, alat ini langsung menghitung total ukuran sebelum, sesudah, dan berapa persen ruang yang dihemat.</li>
+              </ul>
+            </div>
+            <div class="panel-raised">
+              <p class="mono" style="font-size:13px; color:var(--text-primary);">./tools/compress_assets.sh --dry-run --all</p>
+              <p style="font-size:13px; margin-top:4px;">Mode simulasi untuk menunjukkan cara kerja alat saat presentasi tanpa mengubah gambar yang sudah ada.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="page-num">10 / 13</span>
+    </section>
+
+    <!-- SLIDE 11: METRIK EFISIENSI KOMPRESI -->
+    <section class="slide" aria-label="Slide 11: Hasil Penghematan Ukuran File">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <span class="index-tag">// 11 / PENGOLAHAN DATA MULTIMEDIA</span>
+          <h2>Hasil Perbandingan Ukuran File Sebelum dan Sesudah Dikecilkan</h2>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <span class="kpi-val">53,25 MB</span>
+            <span class="kpi-label">Ukuran awal 25 gambar adegan</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-val accent">3,45 MB</span>
+            <span class="kpi-label">Ukuran akhir 25 gambar adegan</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-val accent">93,5%</span>
+            <span class="kpi-label">Total ruang penyimpanan dihemat</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-val">11,32 MiB</span>
+            <span class="kpi-label">Total akhir 5 musik + 12 suara efek</span>
+          </div>
+        </div>
+        <div class="split-2">
+          <div class="panel">
+            <h3>Grafik Perbandingan Ukuran Awal vs Akhir</h3>
+            <svg viewBox="0 0 480 215" width="100%" height="205" role="img" aria-label="Grafik perbandingan ukuran sebelum dan sesudah kompresi pada gambar JPG, gambar PNG, dan audio">
+              <line x1="64" y1="20" x2="64" y2="175" stroke="rgba(238,240,245,0.20)" stroke-width="1"/>
+              <line x1="64" y1="175" x2="460" y2="175" stroke="rgba(238,240,245,0.20)" stroke-width="1"/>
+              <rect x="92" y="28" width="38" height="147" rx="3" fill="#475569"/>
+              <rect x="136" y="165" width="38" height="10" rx="3" fill="#22d3ee"/>
+              <text x="111" y="21" fill="#b2b8c7" font-family="IBM Plex Mono" font-size="11" text-anchor="middle">51.2 MB</text>
+              <text x="155" y="158" fill="#22d3ee" font-family="IBM Plex Mono" font-size="11" text-anchor="middle">3.2 MB</text>
+              <text x="133" y="195" fill="#eef0f5" font-family="IBM Plex Sans" font-size="12" text-anchor="middle">24 Gambar JPG (-93,8%)</text>
+
+              <rect x="234" y="102" width="38" height="73" rx="3" fill="#475569"/>
+              <rect x="278" y="166" width="38" height="9" rx="3" fill="#22d3ee"/>
+              <text x="253" y="95" fill="#b2b8c7" font-family="IBM Plex Mono" font-size="11" text-anchor="middle">2.04 MB</text>
+              <text x="297" y="159" fill="#22d3ee" font-family="IBM Plex Mono" font-size="11" text-anchor="middle">258 KB</text>
+              <text x="275" y="195" fill="#eef0f5" font-family="IBM Plex Sans" font-size="12" text-anchor="middle">1 Gambar PNG (-87,4%)</text>
+
+              <rect x="372" y="65" width="38" height="110" rx="3" fill="#475569"/>
+              <rect x="416" y="137" width="38" height="38" rx="3" fill="#22d3ee"/>
+              <text x="391" y="58" fill="#b2b8c7" font-family="IBM Plex Mono" font-size="11" text-anchor="middle">30.3 MB</text>
+              <text x="435" y="130" fill="#22d3ee" font-family="IBM Plex Mono" font-size="11" text-anchor="middle">10.3 MB</text>
+              <text x="413" y="195" fill="#eef0f5" font-family="IBM Plex Sans" font-size="12" text-anchor="middle">15 Audio Awal (-66,0%)</text>
+            </svg>
+          </div>
+          <div class="panel">
+            <h3>Daftar Akhir File Audio yang Dipakai di Game</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Jenis Suara</th>
+                  <th>Jumlah File</th>
+                  <th>Total Ukuran Akhir</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Musik Latar (Stereo, 112 kbps)</td>
+                  <td class="mono">5 file (.ogg)</td>
+                  <td class="mono">11.456,7 KB (11,19 MiB)</td>
+                </tr>
+                <tr>
+                  <td>Efek Suara / SFX (Mono, 80 kbps)</td>
+                  <td class="mono">12 file (.ogg)</td>
+                  <td class="mono">139,8 KB</td>
+                </tr>
+                <tr>
+                  <td><strong>Total Audio di Game</strong></td>
+                  <td class="mono"><strong>17 file</strong></td>
+                  <td class="mono"><strong>11.596,5 KB (11,32 MiB)</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <span class="page-num">11 / 13</span>
+    </section>
+
+    <!-- SLIDE 12: ARSITEKTUR & VERIFIKASI -->
+    <section class="slide" aria-label="Slide 12: Pengelola Sistem dan Pengujian">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <span class="index-tag">// 12 / SISTEM &amp; PENGUJIAN</span>
+          <h2>Bagian Pengelola Utama dan Pengecekan Otomatis</h2>
+        </div>
+        <div class="split-2">
+          <div class="panel">
+            <h3>5 Pengelola Utama yang Selalu Aktif</h3>
+            <table class="data-table">
+              <tbody>
+                <tr>
+                  <td class="mono">GameManager</td>
+                  <td>Menyimpan posisi babak, nilai Ingatan dan Kecurigaan, bukti, serta penentu 5 ending.</td>
+                </tr>
+                <tr>
+                  <td class="mono">SaveManager</td>
+                  <td>Menyimpan dan memuat 3 slot permainan termasuk posisi berdiri pemain.</td>
+                </tr>
+                <tr>
+                  <td class="mono">UIManager</td>
+                  <td>Mengatur perpindahan layar hitam, menu jeda, petunjuk tombol, dan efek glitch.</td>
+                </tr>
+                <tr>
+                  <td class="mono">AudioManager</td>
+                  <td>Memutar musik latar tiap babak dan 4 jalur suara efek agar tidak saling terpotong.</td>
+                </tr>
+                <tr>
+                  <td class="mono">SettingsManager</td>
+                  <td>Menyimpan pengaturan besar suara dan mode layar penuh (Fullscreen).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="stack">
+            <div class="panel">
+              <h3>7 Pengujian Otomatis (<span class="mono">godot/tests/</span>)</h3>
+              <ul class="bullet-list">
+                <li><strong>Uji Dasar:</strong> Memastikan seluruh 15 layar utama, fitur simpan-muat, dan file audio bisa berjalan tanpa error.</li>
+                <li><strong>Uji Interaksi &amp; Babak 1–3:</strong> Mengecek dialog, penggabungan bukti wajib sebelum keluar pintu, munculnya bukti baru saat Colin gugur, dan kunci brankas <span class="mono">1-2-0-9-4</span>.</li>
+                <li><strong>Uji Babak 4–5:</strong> Memastikan kelima akhir cerita benar-benar bisa dicapai pemain.</li>
+              </ul>
+            </div>
+            <div class="panel-raised">
+              <p><strong>Dokumen Pendukung:</strong> Diagram UML lengkap di <span class="mono">UML_DIAGRAMS.md</span>, panduan game di <span class="mono">GDD.pdf</span>, dan draf artikel ilmiah di <span class="mono">PUBLIKASI.md</span>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="page-num">12 / 13</span>
+    </section>
+
+    <!-- SLIDE 13: PENUTUP -->
+    <section class="slide" aria-label="Slide 13: Penutup">
+      <div class="slide-inner" style="max-width: 820px;">
+        <div class="slide-head">
+          <span class="index-tag">// 13 / SIAP PRESENTASI</span>
+          <h2>Ringkasan Kesiapan Akhir</h2>
+        </div>
+        <p class="lead">Seluruh syarat teknis dari empat mata kuliah sudah selesai diterapkan, diuji, dan didokumentasikan pada versi akhir game <em>The Lethe Protocol: Concord 2084</em>.</p>
+        <div class="panel">
+          <ul class="bullet-list">
+            <li><strong>Cerita Game (25%):</strong> Prolog + 5 Babak, 23 pilihan dialog, 7 gabungan bukti (6 nyawa), dan 5 akhir cerita yang sudah teruji.</li>
+            <li><strong>Grafika Komputer (25%):</strong> Pergeseran, putaran kipas/radar, perubahan ukuran, kamera mengikuti pemain, lampu ruangan, hujan asam, serta efek glitch dan monitor lama.</li>
+            <li><strong>Teknik Animasi (20%):</strong> Animasi diam, jalan, scan tanpa error arah hadap, patroli NPC, serta 5 prinsip animasi di gameplay dan menu.</li>
+            <li><strong>Pengolahan Multimedia (15%):</strong> Hemat 93,5% ukuran 25 gambar adegan dan seluruh 17 file suara sudah memakai format Ogg Vorbis yang ringan.</li>
+          </ul>
+        </div>
+        <p class="mono" style="font-size:13px; color:var(--text-muted);">Kelompok 5 Capstone Project | Ilmu Komputer FPMIPA UPI | Siap untuk Demo Game &amp; Tanya Jawab</p>
+      </div>
+      <span class="page-num">13 / 13</span>
+    </section>
+
+    <div class="nav-dock" role="navigation" aria-label="Navigasi Slide">
+      <button class="nav-btn" type="button" onclick="prevSlide()" aria-label="Slide sebelumnya">Prev</button>
+      <button class="nav-btn" type="button" onclick="nextSlide()" aria-label="Slide berikutnya">Next</button>
+      <button class="nav-btn" type="button" onclick="window.print()" aria-label="Cetak atau simpan PDF">PDF</button>
+    </div>
+  </main>
+
+  <script>
+    let current = 1;
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const total = slides.length;
+
+    function showSlide(n) {
+      if (n < 1) n = 1;
+      if (n > total) n = total;
+      current = n;
+      slides.forEach((s, i) => {
+        const active = i === n - 1;
+        s.classList.toggle('active', active);
+        s.setAttribute('aria-hidden', active ? 'false' : 'true');
+      });
+    }
+
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        showSlide(1);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        showSlide(total);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.nav-dock')) nextSlide();
+    });
+
+    showSlide(1);
+  </script>
+</body>
+</html>

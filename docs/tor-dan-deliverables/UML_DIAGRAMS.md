@@ -1,12 +1,61 @@
-# Dokumentasi UML — *The Lethe Protocol: Concord 2084*
-
-Dokumen ini memodelkan kebutuhan fungsional dan alur perilaku sistem gim **The Lethe Protocol: Concord 2084** (Kelompok 5 Capstone Project — Ilmu Komputer FPMIPA UPI) menggunakan **Use Case Diagram**, **Activity Diagram**, dan **Sequence Diagram** yang selaras dengan arsitektur skrip Godot 4.7.2 (`GameManager`, `SaveManager`, `UIManager`, `AudioManager`, `DetectiveNotebook`, `ItemCombiner`, `DialLockUI`, `ExitTrigger`, dan `EndingTerminal`).
+# DOKUMENTASI PERMODELAN SISTEM (UML)
+## *THE LETHE PROTOCOL: CONCORD 2084*
 
 ---
 
-## 1. Use Case Diagram
+**Disusun untuk Memenuhi Luaran Dokumen Teknis Capstone Project**  
+**Dosen Pengampu:** Dr. Rasim, M.T.
 
-Diagram ini menggambarkan interaksi antara **Pemain** (memerankan Inspektur Arthur Vance) dengan sistem gim, serta **Sistem Penyimpanan Lokal** (`user://saves/slot_N.json`) sebagai aktor eksternal persistensi data.
+**Oleh Kelompok 5:**
+- Harri Supriadi (2405547)
+- Maula Mirza Ananda (2407087)
+- Muhiban Fadlan Nursaid (2400382)
+- Zahran Zaidan Saputra (2415429)
+- Zharfan Faza Wibawa (2403995)
+
+**PROGRAM STUDI ILMU KOMPUTER**  
+**FAKULTAS PENDIDIKAN MATEMATIKA DAN ILMU PENGETAHUAN ALAM**  
+**UNIVERSITAS PENDIDIKAN INDONESIA**  
+**2026**
+
+---
+
+## DAFTAR ISI
+
+- **BAB I PENDAHULUAN**
+  - 1.1 Tujuan Pemodelan Sistem
+  - 1.2 Aktor dan Komponen Utama Sistem
+- **BAB II USE CASE DIAGRAM**
+  - 2.1 Diagram Use Case Sistem
+  - 2.2 Spesifikasi Use Case
+- **BAB III ACTIVITY DIAGRAM**
+  - 3.1 Aktivitas Investigasi, Analisis Sintesis, dan Gerbang Chapter
+  - 3.2 Aktivitas Progresi Lengkap dan Resolusi 5 Ending
+- **BAB IV SEQUENCE DIAGRAM**
+  - 4.1 Sekuens Interaksi Objek, Efek Glitch Memori, dan Auto-Save Transisi
+- **BAB V PENUTUP**
+- **DAFTAR REFERENSI**
+
+---
+
+## BAB I
+## PENDAHULUAN
+
+### 1.1 Tujuan Pemodelan Sistem
+Dokumen ini memodelkan kebutuhan fungsional, alur aktivitas pengguna, serta interaksi antar-objek pada gim detektif naratif 2D *The Lethe Protocol: Concord 2084* yang dikembangkan menggunakan Godot Engine 4.7.2. Permodelan disusun menggunakan tiga jenis diagram *Unified Modeling Language* (UML) sederhana, yaitu *Use Case Diagram*, *Activity Diagram*, dan *Sequence Diagram*, agar keterkaitan antara mekanik permainan dan arsitektur skrip dapat ditelusuri secara sistematis.
+
+### 1.2 Aktor dan Komponen Utama Sistem
+1. **Aktor Utama — Pemain (Inspektur Arthur Vance):** Menggerakkan karakter, memeriksa barang bukti, memilih opsi dialog moral, mengelola catatan detektif, menggabungkan bukti, serta menentukan alur menuju salah satu dari 5 akhir cerita.
+2. **Aktor Sekunder — Sistem Penyimpanan Lokal JSON (`user://saves/slot_N.json`):** Bertindak sebagai entitas persistensi eksternal untuk menyimpan dan memuat progres pada 3 slot permainan.
+3. **Komponen Skrip Utama:** `GameManager`, `SaveManager`, `UIManager`, `AudioManager`, `DetectiveNotebook`, `ItemCombiner`, `DialLockUI`, `ExitTrigger`, dan `EndingTerminal`.
+
+---
+
+## BAB II
+## USE CASE DIAGRAM
+
+### 2.1 Diagram Use Case Sistem
+**Gambar 2.1** menggambarkan sembilan fungsionalitas utama (*Use Case*) yang dapat diakses oleh Pemain di dalam batas sistem gim beserta relasi keterkaitannya (*include* dan *extend*) serta hubungannya dengan Sistem Penyimpanan Lokal JSON.
 
 ```mermaid
 flowchart LR
@@ -40,8 +89,10 @@ flowchart LR
     UC4 -.->|"extend"| UC2
     UC9 -.->|"include"| UC1
 ```
+*Gambar 2.1 Use Case Diagram Sistem The Lethe Protocol: Concord 2084*
 
-### Spesifikasi Ringkas Use Case
+### 2.2 Spesifikasi Use Case
+Rincian deskripsi aktor dan komponen skrip untuk setiap *Use Case* pada Gambar 2.1 disajikan dalam **Tabel 2.1**.
 
 | Kode | Nama Use Case | Aktor | Deskripsi & Komponen Kode Terkait |
 | :--- | :--- | :--- | :--- |
@@ -55,11 +106,15 @@ flowchart LR
 | **UC-08** | Validasi Gerbang Chapter | Pemain | Mengevaluasi `required_flags` termasuk flag kombinasi inti (`ch1..ch3_core_combined`, `ch4_evidence_combined`) sebelum berpindah chapter (`exit_trigger.gd`). |
 | **UC-09** | Resolusi Ending Otomatis | Pemain | Mengevaluasi ambang `suspicion_meter` dan `memory_meter` pada Ch.4 (`check_suspicion_ending`) atau `EndingTerminal` di Ch.5 (`GameManager.determine_automatic_ending()`). |
 
+*Tabel 2.1 Spesifikasi Ringkas Use Case Sistem*
+
 ---
 
-## 2. Activity Diagram 1 — Investigasi, Analisis Sintesis, & Gerbang Chapter
+## BAB III
+## ACTIVITY DIAGRAM
 
-Diagram aktivitas berikut menggambarkan alur inti pemain di setiap chapter saat mengumpulkan bukti, mensintesis deduksi di `ItemCombiner` (`[C]`), dan memvalidasi kelengkapan menuju area berikutnya.
+### 3.1 Aktivitas Investigasi, Analisis Sintesis, dan Gerbang Chapter
+**Gambar 3.1** memodelkan alur aktivitas berulang pada setiap babak, mulai dari eksplorasi peta, interaksi `[E]`, pemicu *Memory Glitch* saat ingatan bertambah, hingga validasi kombinasi bukti di `ItemCombiner` (`[C]`) dan pengecekan syarat keluar di `ExitTrigger`.
 
 ```mermaid
 flowchart TD
@@ -94,12 +149,10 @@ flowchart TD
     FLAGS_OK -->|Ya| SAVE_NEXT["Auto-Save Slot Aktif & Lanjut ke Chapter Berikutnya"]
     SAVE_NEXT --> END_NODE((Selesai Chapter))
 ```
+*Gambar 3.1 Activity Diagram Investigasi, Analisis Sintesis, dan Gerbang Chapter*
 
----
-
-## 3. Activity Diagram 2 — Alur Progresi Lengkap & Resolusi 5 Ending
-
-Diagram aktivitas ini memetakan perjalanan naratif dari Menu Utama melalui Prolog, Chapter 1–5, pengecekan penyergapan di Chapter 4, hingga penentuan otomatis Ending 1–5 di `GameManager.gd`.
+### 3.2 Aktivitas Progresi Lengkap dan Resolusi 5 Ending
+**Gambar 3.2** memetakan alur progresi makro permainan dari Menu Utama, Prolog, Chapter 1 hingga Chapter 5, pengecekan penyergapan dini di Chapter 4 (`suspicion_meter >= 75`), serta pohon keputusan penentuan otomatis **Ending 1 hingga Ending 5**.
 
 ```mermaid
 flowchart TD
@@ -130,12 +183,15 @@ flowchart TD
     E4 --> END_SCREEN
     E5 --> END_SCREEN
 ```
+*Gambar 3.2 Activity Diagram Progresi Lengkap dan Resolusi 5 Ending*
 
 ---
 
-## 4. Sequence Diagram — Interaksi Objek, Efek Glitch Memori, & Auto-Save Transisi
+## BAB IV
+## SEQUENCE DIAGRAM
 
-Diagram sekuens ini merinci kolaborasi antar objek skrip (`Player`, `Interactable`, `UIManager`, `DialogueBox`, `GameManager`, dan `SaveManager`) ketika pemain memindai bukti penting yang memicu kilas balik memori.
+### 4.1 Sekuens Interaksi Objek, Efek Glitch Memori, dan Auto-Save Transisi
+**Gambar 4.1** merinci urutan pertukaran pesan (*message passing*) antar-komponen skrip (`Player`, `Interactable / ExitTrigger`, `UIManager`, `DialogueBox`, `GameManager`, `AudioManager`, dan `SaveManager`) ketika pemain memindai barang bukti yang memicu kilas balik ingatan hingga berpindah chapter.
 
 ```mermaid
 sequenceDiagram
@@ -167,3 +223,21 @@ sequenceDiagram
     GM->>SM: save_game(current_slot) -> user://saves/slot_N.json
     GM->>UI: Transisi cutscene & scene chapter berikutnya
 ```
+*Gambar 4.1 Sequence Diagram Interaksi Objek, Efek Glitch Memori, dan Auto-Save*
+
+---
+
+## BAB V
+## PENUTUP
+
+Seluruh pemodelan pada dokumen ini (*Use Case Diagram*, *Activity Diagram*, dan *Sequence Diagram*) merepresentasikan perilaku aktual dari kode sumber *The Lethe Protocol: Concord 2084* di direktori `godot/`. Pemisahan tanggung jawab antar *Autoload Singleton* (`GameManager`, `SaveManager`, `UIManager`, `AudioManager`) dan komponen *scene* (`Interactable`, `DialogueBox`, `ItemCombiner`, `ExitTrigger`) yang tergambar pada diagram memastikan alur investigasi, validasi gerbang chapter, dan resolusi kelima akhir cerita berjalan secara konsisten serta terverifikasi oleh tujuh skrip pengujian otomatis di `godot/tests/`.
+
+---
+
+## DAFTAR REFERENSI
+
+1. Object Management Group (OMG). (2017). *OMG Unified Modeling Language (OMG UML), Version 2.5.1*. Needham: Object Management Group. Tersedia di: https://www.omg.org/spec/UML/2.5.1/
+2. Fowler, M. (2003). *UML Distilled: A Brief Guide to the Standard Object Modeling Language* (3rd ed.). Boston: Addison-Wesley.
+3. Pressman, R. S., & Maxim, B. R. (2020). *Software Engineering: A Practitioner's Approach* (9th ed.). New York: McGraw-Hill Education.
+4. Godot Engine Contributors. (2025). *Godot Engine Documentation: Singletons (Autoload) and Scene Organization*. Tersedia di: https://docs.godotengine.org/
+5. Program Studi Ilmu Komputer, FPMIPA UPI. (2026). *Terms of Reference (TOR) Capstone Project Terintegrasi*. Bandung: Universitas Pendidikan Indonesia.
